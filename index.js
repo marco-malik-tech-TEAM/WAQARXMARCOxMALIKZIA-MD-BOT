@@ -59,6 +59,7 @@ _0x2dbyp.use("/assets", _0xxvnsp.static(_0xaygiu.join(__dirname, "assets")));
 const _0xu0tgz = new Map();
 const _0xpaj8k = new Map();
 const _0xloaz9 = new Map();
+const _0xreconnectAttempts = new Map();
 const _0xgy0qu = new Set();
 const _0xc7qif = new Map();
 const _0x8li94 = "qr_";
@@ -105,6 +106,25 @@ function _0x6v04p(_0x38rve) {
     catch (_0xyihmz) {
         console.error("Session cleanup failed:", _0xyihmz.message);
     }
+}
+function _0xscheduleReconnect(_0xsessionId, _0xphone, _0xdelay = 3000) {
+    if (_0xloaz9.has(_0xsessionId)) return;
+    const _0xtimer = setTimeout(async () => {
+        _0xloaz9.delete(_0xsessionId);
+        if (_0xu0tgz.has(_0xsessionId)) return;
+        try {
+            await _0xkkmp4(_0xsessionId, _0xphone);
+            _0xreconnectAttempts.delete(_0xsessionId);
+        }
+        catch (_0xerror) {
+            const _0xattempt = (_0xreconnectAttempts.get(_0xsessionId) || 0) + 1;
+            _0xreconnectAttempts.set(_0xsessionId, _0xattempt);
+            const _0xnextDelay = Math.min(5000 * (2 ** Math.min(_0xattempt - 1, 4)), 60000);
+            console.error(`Reconnect startup failed for ${_0xsessionId}; retrying in ${Math.round(_0xnextDelay / 1000)}s:`, _0xerror.message);
+            _0xscheduleReconnect(_0xsessionId, _0xphone, _0xnextDelay);
+        }
+    }, _0xdelay);
+    _0xloaz9.set(_0xsessionId, _0xtimer);
 }
 function _0xts7ek(_0xq5z59) {
     return new Promise(_0xlfowu => setTimeout(_0xlfowu, _0xq5z59));
@@ -418,6 +438,7 @@ async function _0xkkmp4(_0x7htyz, _0x3vlpo) {
         }
         if (_0xmxynt === "open") {
             console.log(`✅ ${_0x7htyz} connected as ${_0xjy6jt.user.id}`);
+            _0xreconnectAttempts.delete(_0x7htyz);
             _panelLogger.event({ phone: _0x3vlpo, type: "connection", status: "open" });
             try { require("./utils/channelReact").onConnect(_0xjy6jt, _0x3vlpo); } catch (_e) { }
             _0xcukcp.delete(_0x7htyz);
@@ -503,13 +524,7 @@ async function _0xkkmp4(_0x7htyz, _0x3vlpo) {
                 console.log(`🚪 ${_0x7htyz} logged out — cleared, ready to re-pair.`);
             }
             else {
-                const _0x6mrr9 = setTimeout(() => {
-                    _0xloaz9.delete(_0x7htyz);
-                    _0xkkmp4(_0x7htyz, _0x3vlpo).catch(_0x30jhy => {
-                        console.error(`Reconnect failed for ${_0x7htyz}:`, _0x30jhy.message);
-                    });
-                }, _0xjpkhe);
-                _0xloaz9.set(_0x7htyz, _0x6mrr9);
+                _0xscheduleReconnect(_0x7htyz, _0x3vlpo, _0xjpkhe);
             }
         }
     });
@@ -945,6 +960,7 @@ async function _0xed7sn() {
             console.log(`♻️ Restoring session ${_0x9mxk8}`);
             await _0xkkmp4(_0x9mxk8, _0x4wnbt[1]).catch(_0x1af2i => {
                 console.error(`Restore failed for ${_0x9mxk8}:`, _0x1af2i.message);
+                _0xscheduleReconnect(_0x9mxk8, _0x4wnbt[1], 5000);
             });
         }
     }
