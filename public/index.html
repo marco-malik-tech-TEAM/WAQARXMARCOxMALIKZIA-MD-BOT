@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3X LEGENDS MINI BOT — WhatsApp Mini Bot</title>
+<meta name="theme-color" content="#b00014"><link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="stylesheet" href="/theme.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+.hero{text-align:center;position:relative;margin-top:4px}
+.hero img{width:100%;max-width:520px;border-radius:22px;border:2px solid var(--red);box-shadow:0 0 40px rgba(255,26,46,.7),0 0 120px rgba(160,0,20,.5);animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px);box-shadow:0 0 60px rgba(255,26,46,1),0 0 160px rgba(160,0,20,.7)}}
+.title{font-size:clamp(34px,9vw,64px);margin:18px 0 4px;color:#fff}.title b{color:var(--red)}
+.tag{color:var(--mut);letter-spacing:5px;font-size:12px}
+.owners{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.own{display:block;text-decoration:none;color:#fff;text-align:center;padding:16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.45);transition:.2s}
+.own:hover{transform:translateY(-3px);box-shadow:0 0 24px rgba(255,26,46,.7)}.own b{display:block;font-size:17px;letter-spacing:1px}.own span{color:#7dffb0;font-size:13px}
+#qrbox{display:flex;justify-content:center;padding:14px;background:#fff;border-radius:14px;width:fit-content;margin:12px auto}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.feat div{padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.4);font-size:14px}
+</style></head><body>
+<canvas id="fx"></canvas><div class="vig"></div>
+<div class="wrap">
+ <div class="hero"><img src="/hero.jpg" alt="3X LEGENDS MINI BOT">
+  <h1 class="title glow">3X <b>LEGENDS</b> MINI BOT</h1>
+  <div class="tag">PREMIUM ✦ POWERFUL ✦ LEGENDARY</div>
+  <div class="row" style="margin-top:16px;justify-content:center">
+   <button class="btn" id="installBtn">📲 INSTALL APP</button>
+   <a class="btn ghost" href="/download/apk">⬇️ DOWNLOAD APK</a>
+   <a class="btn ghost" href="/settings">⚙️ SETTINGS</a>
+   <a class="btn ghost" href="https://whatsapp.com/channel/0029VbE1PSOGzzKS8DCvLM32" target="_blank">📢 JOIN CHANNEL</a>
+  </div>
+ </div>
+
+ <div class="card"><h2 class="glow">🔗 CONNECT YOUR WHATSAPP</h2>
+  <div class="tabs" style="margin-top:12px"><button class="on" data-t="pair">🔑 Pairing Code (Free)</button><button data-t="qr">📷 QR Code</button><button data-t="login">🔐 Login</button></div>
+  <div id="t-pair"><label>WhatsApp number with country code</label><input id="phone" inputmode="numeric" placeholder="923001234567">
+   <div style="margin-top:12px"><button class="btn" id="pairBtn" style="width:100%">GET PAIRING CODE</button></div><div id="pairOut"></div>
+   <p style="color:var(--mut);font-size:13px">WhatsApp → Linked Devices → Link with phone number → enter the code.</p></div>
+  <div id="t-qr" hidden><div id="qrbox" hidden></div><div id="qrMsg"></div><button class="btn" id="qrBtn" style="width:100%">GENERATE QR CODE</button>
+   <p style="color:var(--mut);font-size:13px">WhatsApp → Linked Devices → Link a device → scan.</p></div>
+  <div id="t-login" hidden><p>After connecting, the bot sends <b>your personal login code</b> in WhatsApp. Use it to open your Settings (website or app) and edit your bot.</p><a class="btn" href="/settings" style="width:100%">OPEN MY SETTINGS</a></div>
+ </div>
+
+ <div class="card"><h2 class="glow">⚡ WHAT YOU GET</h2><div class="feat" style="margin-top:12px">
+  <div>🛡️ Anti-Link / Anti-Bad-Word</div><div>📵 Anti-Call</div><div>🗑️ Anti-Delete</div><div>👀 Auto Status View &amp; React</div>
+  <div>🎨 Your own bot name &amp; menu picture</div><div>🧠 AI, Downloaders, Stickers, Games</div><div>👥 Full Group Management</div><div>♾️ Always-online sessions</div></div></div>
+
+ <div class="card"><h2 class="glow">👑 THE LEGENDS</h2><div class="owners" style="margin-top:12px">
+  <a class="own" href="https://wa.me/923377857866" target="_blank"><b>MARCO MALIK</b><span>💬 +92 337 7857866</span></a>
+  <a class="own" href="https://wa.me/923136302967" target="_blank"><b>MALIK ZIA</b><span>💬 +92 313 6302967</span></a>
+  <a class="own" href="https://wa.me/923497083071" target="_blank"><b>WAQAR WRITES</b><span>💬 +92 349 7083071</span></a></div>
+  <div style="text-align:center;margin-top:14px"><a class="btn" href="https://whatsapp.com/channel/0029VbE1PSOGzzKS8DCvLM32" target="_blank">📢 FOLLOW OUR WHATSAPP CHANNEL</a></div>
+  <p style="text-align:center;color:var(--mut);margin-top:16px"><i>Don't follow the legends. Become ONE.</i></p></div>
+</div>
+<script src="/fx.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['pair','qr','login'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t)});
+const note=(el,t,c)=>el.innerHTML=`<div class="msg ${c}">${t}</div>`;
+$('pairBtn').onclick=async()=>{const phone=$('phone').value.replace(/\D/g,'');if(phone.length<10)return note($('pairOut'),'Enter full number with country code','err');
+ const b=$('pairBtn');b.disabled=true;b.textContent='⏳ Please wait...';$('pairOut').innerHTML='';
+ try{const r=await fetch('/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Failed');
+  $('pairOut').innerHTML=`<div class="code">${d.code}</div><div class="msg ok">Enter this code in WhatsApp. After linking you will receive a welcome message with your settings login code.</div>`}
+ catch(e){note($('pairOut'),e.message,'err')}b.disabled=false;b.textContent='GET PAIRING CODE'};
+let poll;
+$('qrBtn').onclick=async()=>{clearInterval(poll);const b=$('qrBtn');b.disabled=true;note($('qrMsg'),'⏳ Generating...','ok');
+ try{const r=await fetch('/pair/qr',{method:'POST'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Failed');draw(d.qr);note($('qrMsg'),'Scan now (refreshes automatically)','ok');
+  poll=setInterval(async()=>{try{const s=await(await fetch('/pair/qr/'+d.id)).json();
+   if(s.state==='waiting'&&s.qr)draw(s.qr);
+   if(s.state==='scanned')note($('qrMsg'),'📲 Scanned, linking...','ok');
+   if(s.state==='connected'){clearInterval(poll);$('qrbox').hidden=true;note($('qrMsg'),'✅ Connected '+(s.phone||'')+'! Check WhatsApp for your settings login code.','ok')}
+   if(s.state==='expired'||s.state==='failed'){clearInterval(poll);$('qrbox').hidden=true;note($('qrMsg'),'QR expired. Generate again.','err')}}catch{}},2000)}
+ catch(e){note($('qrMsg'),e.message,'err')}b.disabled=false};
+function draw(t){const bx=$('qrbox');bx.hidden=false;bx.innerHTML='';new QRCode(bx,{text:t,width:240,height:240,correctLevel:QRCode.CorrectLevel.M})}
+// Install (PWA = installs as an app on the home screen)
+let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
+$('installBtn').onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null}else alert('Chrome menu (⋮) → "Install app" / "Add to Home screen".\niPhone: Share → Add to Home Screen.')};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
+</script></body></html>

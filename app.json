@@ -1,0 +1,55 @@
+{
+  "name": "3X-LEGENDS-MINI-BOT",
+  "description": "3X LEGENDS MINI BOT - Premium Multi-Session WhatsApp Bot",
+  "keywords": [
+    "whatsapp",
+    "bot",
+    "baileys",
+    "primacy",
+    "multi-session"
+  ],
+  "repository": "https://github.com/3X-LEGENDS/3X-LEGENDS-MINI-BOT",
+  "logo": "https://raw.githubusercontent.com/3X-LEGENDS/3X-LEGENDS-MINI-BOT/main/assets/menu.jpg",
+  "env": {
+    "SESSION_ID": {
+      "description": "3X LEGENDS MINI BOT session ID (3XLEGENDS:~...) - get yours on the pairing page.",
+      "value": "",
+      "required": true
+    },
+    "OWNER_NUMBER": {
+      "description": "Optional. Extra bot owner WhatsApp number with country code, digits only. The number in your session ID is already the owner.",
+      "value": "",
+      "required": false
+    },
+    "OWNER_NAME": {
+      "description": "Bot owner's display name.",
+      "value": "MARCO MALIK",
+      "required": false
+    },
+    "BOT_MODE": {
+      "description": "Bot operating mode: PUBLIC or PRIVATE.",
+      "value": "PUBLIC",
+      "required": false
+    },
+    "PREFIX": {
+      "description": "Command prefix.",
+      "value": ".",
+      "required": false
+    },
+    "SESSION_DIR": {
+      "description": "Directory used to store WhatsApp sessions.",
+      "value": "./session",
+      "required": false
+    },
+    "PORT": {
+      "description": "Web server port. Normally supplied automatically by the host.",
+      "value": "3000",
+      "required": false
+    },
+    "WA_VERSION": {
+      "description": "Optional WhatsApp Web version.",
+      "value": "",
+      "required": false
+    }
+  }
+    }
