@@ -35,11 +35,15 @@ module.exports = {
   usage: '.newsletter <channel link>',
   ownerOnly: true,
   async execute(sock, msg, args, extra) {
+    if (String(args?.[0] || '').toLowerCase() === 'react') {
+      const reactionCommand = require('./channelreact');
+      return reactionCommand.execute(sock, msg, args.slice(1), extra);
+    }
     try {
       const chatId = extra.from;
       let link = args && args.length > 0 ? args.join(' ').trim() : '';
       if (!link) {
-        return extra.reply('❌ Please provide a WhatsApp channel link!\n\nExample: .newsletter https://whatsapp.com/channel/0029VaAbCdEfGhIJkL');
+        return extra.reply('❌ Please provide a WhatsApp channel link!\n\nExample: .newsletter https://whatsapp.com/channel/0029VaAbCdEfGhIJkL\nAuto-reaction: .channel react set <link>');
       }
       const inviteCode = getChannelInviteCode(link);
       if (!inviteCode) {

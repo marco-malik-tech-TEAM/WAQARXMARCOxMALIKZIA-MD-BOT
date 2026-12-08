@@ -6,6 +6,7 @@ const settingsStore = require("./settingsStore");
 const EMOJIS = ["❤️", "🥰", "😍", "💖", "💕", "✨", "🔥", "💗", "💘", "🌹", "😘", "💝"];
 const MAX_AGE_MS = 10 * 60 * 1000;      // only react to fresh posts
 const seen = new Map();                 // phone -> Set(serverId) (anti double reaction)
+const inFlight = new Map();             // phone -> Set(serverId) (avoid parallel duplicate sends)
 const key = phone => `${phone}_channelreact`;
 
 function getConfig(phone) {
@@ -49,28 +50,38 @@ async function handle(sock, phone, messages) {
     const cfg = getConfig(phone);
     if (!cfg.enabled || !cfg.channelJid || typeof sock.newsletterReactMessage !== "function") return;
     for (const m of messages || []) {
+        let pending;
+        let sidKey;
         try {
-            if (!m?.key || m.key.fromMe || m.key.remoteJid !== cfg.channelJid) continue;
+            // Channel-owner posts may have fromMe=true; those are still eligible.
+            if (!m?.key || m.key.remoteJid !== cfg.channelJid) continue;
             const sid = serverIdOf(m);
             if (!sid) continue;
             const ts = Number(m.messageTimestamp?.low ?? m.messageTimestamp) * 1000;
             if (ts && Date.now() - ts > MAX_AGE_MS) continue;
             const done = seen.get(phone) || new Set();
-            if (done.has(String(sid))) continue;
-            done.add(String(sid)); seen.set(phone, done);
-            if (done.size > 500) done.delete(done.values().next().value);
+            pending = inFlight.get(phone) || new Set();
+            sidKey = String(sid);
+            if (done.has(sidKey) || pending.has(sidKey)) continue;
+            pending.add(sidKey);
+            inFlight.set(phone, pending);
 
             await new Promise(r => setTimeout(r, 2000 + Math.random() * 4000)); // natural delay
             const cur = getConfig(phone);
             if (!cur.enabled) continue;
             const emoji = EMOJIS[cur.emojiIndex % EMOJIS.length];
-            await sock.newsletterReactMessage(cfg.channelJid, String(sid), emoji);
+            await sock.newsletterReactMessage(cfg.channelJid, sidKey, emoji);
+            done.add(sidKey);
+            seen.set(phone, done);
+            if (done.size > 500) done.delete(done.values().next().value);
             saveConfig(phone, { ...cur, emojiIndex: (cur.emojiIndex + 1) % EMOJIS.length });
             console.log(`[CHANNEL REACT] ${phone} reacted ${emoji} to ${sid}`);
             try { require("../panel/logger").event({ phone, type: "channelreact", cmd: "channelreact", status: "ok" }); } catch { /* ignore */ }
         } catch (e) {
             console.error("[CHANNEL REACT ERROR]", e.message);
             try { require("../panel/logger").event({ phone, type: "channelreact", status: "error", error: e.message }); } catch { /* ignore */ }
+        } finally {
+            if (pending && sidKey) pending.delete(sidKey);
         }
     }
 }

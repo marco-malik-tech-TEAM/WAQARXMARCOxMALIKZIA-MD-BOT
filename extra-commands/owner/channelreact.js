@@ -1,6 +1,6 @@
 /**
  * CHANNEL AUTO REACT (owner only)
- *   .channelreact set <channel link | official>
+ *   .channelreact set <channel link | official>  (or .channel react set ...)
  *   .channelreact on | off | status
  * Reacts from YOUR connected WhatsApp account only (genuine, one reaction per new post).
  */
@@ -12,7 +12,7 @@ module.exports = {
   aliases: ['chreact', 'channelautoreact'],
   category: 'owner',
   description: 'Auto react to new posts of a WhatsApp channel',
-  usage: '.channelreact set <link> | on | off | status',
+  usage: '.channelreact set <link> | .channel react set <link> | on | off | status',
   ownerOnly: true,
   async execute(sock, msg, args, extra) {
     const phone = String(extra.sessionOwner || '').replace(/\D/g, '');
@@ -42,7 +42,7 @@ module.exports = {
         await cr.prepare(sock, ch.jid);
         return extra.reply(`✅ *CHANNEL AUTO REACT ACTIVATED*\n\nChannel: ${ch.name || ''}\nJID: ${ch.jid}\nYour account will react to every new post.`);
       }
-      return extra.reply(`*CHANNEL AUTO REACT*\n\n${p}channelreact set <link>\n${p}channelreact set official\n${p}channelreact on\n${p}channelreact off\n${p}channelreact status`);
+      return extra.reply(`*CHANNEL AUTO REACT*\n\n${p}channelreact set <link>\n${p}channel react set <link>\n${p}channelreact set official\n${p}channelreact on\n${p}channelreact off\n${p}channelreact status\n\nOne reaction from this account per new post.`);
     } catch (e) {
       return extra.reply('❌ Error: ' + e.message);
     }
