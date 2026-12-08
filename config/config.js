@@ -11,6 +11,10 @@ const OWNER_NUMBER = (
     .split(",")
     .map((n) => n.replace(/\D/g, ""))
     .filter(Boolean);
+const rawSiteUrl = String(process.env.PAIR_SITE_URL || process.env.RAILWAY_PUBLIC_DOMAIN || process.env.RAILWAY_STATIC_URL || "").trim();
+const SITE_URL = rawSiteUrl
+    ? `${/^https?:\/\//i.test(rawSiteUrl) ? "" : "https://"}${rawSiteUrl}`.replace(/\/+$/, "")
+    : "";
 
 module.exports = {
     BOT_NAME: "𝟑𝐗_𝐋𝐄𝐆𝐄𝐍𝐃𝐒_𝐌𝐈𝐍𝐈_𝐁𝐎𝐓",
@@ -38,10 +42,11 @@ module.exports = {
 
     GITHUB_USER: process.env.GITHUB_USER || "3X-LEGENDS",
     GITHUB_REPO: process.env.GITHUB_REPO || "3X-LEGENDS-MINI-BOT",
+    SITE_URL,
 
     PROXY: {
         LINK: "https://wa.me/proxy?host=de.greenapi.org&chatPort=8443&mediaPort=7777&chatTLS=true",
-        WEBSITE: process.env.PAIR_SITE_URL || ""
+        WEBSITE: SITE_URL
     },
 
     // Official channel of 3X LEGENDS. The newsletter JID (xxxx@newsletter) is looked up

@@ -8,13 +8,13 @@ Premium WhatsApp mini bot by **Marco Malik, Malik Zia, Waqar Writes**.
 4. Generate a domain. Open `/` (pair), `/settings` (user settings), `/admin` (owner panel).
 
 ## Admin (`/admin`)
-Edit / upload / delete any file, new commands, **Reload** (all users keep running, new commands join the menu automatically), Restart, live recording of every command/error, APK upload.
+Edit / upload / delete files, add commands, **Reload** (all users keep running, new commands join the menu automatically), Restart, and view live command/error logs.
 
 ## User Settings (`/settings`)
 Each person who connects gets a personal login code on WhatsApp (`.settingscode` for a new one) to change bot name, menu picture, prefix, mode and ON/OFF switches.
 
-## APK
-The site is an installable PWA (Install button). For a real APK build the site URL at pwabuilder.com, then upload the APK in Admin -> APK.
+## Install the web app
+Open the site over HTTPS in Chrome and tap **Install App**. The site installs as a Progressive Web App (PWA) and opens from the phone's home screen; it is not an APK. If Chrome does not show an install prompt, use Chrome's menu (⋮) → **Install app** or **Add to Home screen**.
 
 ## Official channel
 https://whatsapp.com/channel/0029VbE1PSOGzzKS8DCvLM32

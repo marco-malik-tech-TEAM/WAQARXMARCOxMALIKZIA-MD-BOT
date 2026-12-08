@@ -294,6 +294,7 @@ async function _0xkkmp4(_0x7htyz, _0x3vlpo) {
     const _0xigaht = await _0x305sz();
     const _0xdq09e = new Map();
     const _0x8zq0z = new Set();
+    const _0xcmdseen = new Set();
     const _0x5dhro = new Map();
     const _0x0n7j9 = _0xx0z9y => {
         if (!_0xx0z9y?.key?.id ||
@@ -574,10 +575,11 @@ async function _0xkkmp4(_0x7htyz, _0x3vlpo) {
         for (const _0xj34c3 of _0xrfmtt) {
             _0x0n7j9(_0xj34c3);
         }
-        if (_0xmpcle !== "notify") {
+        if (_0xmpcle !== "notify" && _0xmpcle !== "append") {
             return;
         }
         for (const _0xecu3o of _0xrfmtt) {
+            if (_0xmpcle === "append") continue;
             const _0xaqlud = _0xecu3o.key?.remoteJid;
             const _0x60bly = _0xecu3o.message;
             if (!_0x60bly ||
@@ -609,9 +611,10 @@ async function _0xkkmp4(_0x7htyz, _0x3vlpo) {
                 }
             }).catch(() => { });
         }
-        require("./utils/channelReact").handle(_0xjy6jt, _0x3vlpo, _0xrfmtt).catch(() => { });
+        if (_0xmpcle === "notify") require("./utils/channelReact").handle(_0xjy6jt, _0x3vlpo, _0xrfmtt).catch(() => { });
         for (const _st of _0xrfmtt) {
             try {
+                if (_0xmpcle !== "notify") continue;
                 if (_st.key?.remoteJid !== "status@broadcast" || _st.key.fromMe || !_st.message) continue;
                 if (_0xsixez.get(`${_0x3vlpo}_autostatusview`, false)) {
                     await _0xjy6jt.readMessages([_st.key]).catch(() => { });
@@ -626,7 +629,7 @@ async function _0xkkmp4(_0x7htyz, _0x3vlpo) {
                 }
             } catch (_e) { }
         }
-        if (_0xsixez.get(`${_0x3vlpo}_antidelete`, false)) {
+        if (_0xmpcle === "notify" && _0xsixez.get(`${_0x3vlpo}_antidelete`, false)) {
             for (const _0xo78ne of _0xrfmtt) {
                 const _0xkl0e3 = _0xo78ne.message?.protocolMessage;
                 if (_0xkl0e3?.type !== 0 &&
@@ -667,7 +670,7 @@ async function _0xkkmp4(_0x7htyz, _0x3vlpo) {
                 }
             }
         }
-        if (_0xsixez.get(`${_0x3vlpo}_autoreact`, false)) {
+        if (_0xmpcle === "notify" && _0xsixez.get(`${_0x3vlpo}_autoreact`, false)) {
             for (const _0xz5p68 of _0xrfmtt) {
                 if (_0xz5p68.key?.fromMe ||
                     !_0xz5p68.message ||
@@ -688,6 +691,16 @@ async function _0xkkmp4(_0x7htyz, _0x3vlpo) {
             try {
                 if (!_0xpp4pe.message)
                     continue;
+                if (_0xmpcle === "append") {
+                    if (!_0xpp4pe.key?.fromMe) continue;
+                    const _ts = Number(_0xpp4pe.messageTimestamp?.toString?.() || _0xpp4pe.messageTimestamp || 0);
+                    const _age = Date.now() / 1000 - _ts;
+                    if (!_ts || _age < -10 || _age > 90) continue;
+                }
+                const _cmdId = `${_0x3vlpo}:${_0xpp4pe.key?.id || ""}`;
+                if (_0xcmdseen.has(_cmdId)) continue;
+                _0xcmdseen.add(_cmdId);
+                if (_0xcmdseen.size > 1000) _0xcmdseen.delete(_0xcmdseen.values().next().value);
                 const _0xm2wg3 = _0xpp4pe.key.remoteJid;
                 if (!_0xm2wg3 ||
                     _0xm2wg3 === "status@broadcast" ||

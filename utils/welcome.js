@@ -1,16 +1,22 @@
 'use strict';
 
 const { BufferJSON } = require('@whiskeysockets/baileys');
+const fs = require('fs');
+const path = require('path');
 const config = require('../config/config');
 const { formatUptime, getRAMUsage, readImage, box } = require('./helpers');
+const settingsStore = require('./settingsStore');
+const { DATA_DIR } = require('../panel/paths');
 
 // Send the welcome message after successful pairing
 async function sendWelcome(sock, phone, commands, opts = {}) {
     const jid = phone + '@s.whatsapp.net';
     const total = new Set(commands.values()).size;
     const ram = getRAMUsage();
+    const botName = settingsStore.get(`${phone}_botName`, config.BOT_NAME) || config.BOT_NAME;
+    const settingsUrl = config.SITE_URL ? `${config.SITE_URL}/settings` : 'your bot website → Settings';
 
-    const caption = box(config.BOT_NAME, [
+    const caption = box(botName, [
         '🔥  *CONNECTION SUCCESSFUL*  🔥',
         '',
         '🔥 *3X LEGENDS MINI BOT IS ONLINE*',
@@ -30,7 +36,7 @@ async function sendWelcome(sock, phone, commands, opts = {}) {
         '',
         ...(opts.panelCode ? [
             '⚙️ *YOUR SETTINGS LOGIN*',
-            `🌐 Open: ${process.env.PAIR_SITE_URL || 'the bot website'}/settings`,
+            `🌐 Open: ${settingsUrl}`,
             `📱 Number: ${phone}`,
             `🔑 Login Code: *${opts.panelCode}*`,
             '_Keep this code private. Send_ *' + config.PREFIX + 'settingscode* _for a new one._',
@@ -45,7 +51,8 @@ async function sendWelcome(sock, phone, commands, opts = {}) {
     ]);
 
     // Use the configured menu logo as the welcome image
-    const img = readImage(config.MENU_IMAGE);
+    const userImage = path.join(DATA_DIR, 'userimg', `${phone}.jpg`);
+    const img = readImage(fs.existsSync(userImage) ? userImage : config.MENU_IMAGE);
 
     if (img) {
         try {

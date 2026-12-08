@@ -6,6 +6,7 @@ const store = require("./store");
 const files = require("./files");
 const logger = require("./logger");
 const settingsStore = require("../utils/settingsStore");
+const config = require("../config/config");
 const { DATA_DIR, ROOT } = require("./paths");
 
 const COOKIE = "x3token";
@@ -29,11 +30,6 @@ function mount(app, express, ctx) {
     app.get("/admin", (_q, r) => r.sendFile(path.join(ROOT, "public", "admin.html")));
     app.get("/settings", (_q, r) => r.sendFile(path.join(ROOT, "public", "settings.html")));
     app.get("/panel", (_q, r) => r.redirect("/settings")); // old link
-    app.get("/download/apk", (_q, r) => {
-        const apk = ["3x-legends.apk", "app.apk"].map(n => path.join(DATA_DIR, "apk", n)).concat(path.join(ROOT, "apk", "3x-legends.apk")).find(fs.existsSync);
-        if (apk) return r.download(apk, "3X-LEGENDS-MINI-BOT.apk");
-        r.status(404).send("APK not uploaded yet. Admin: upload it in Admin Panel > Files to apk/3x-legends.apk, or install via the Install button (PWA).");
-    });
 
     // ---------- admin ----------
     app.post("/api/admin/login", (req, res) => {
@@ -88,11 +84,6 @@ function mount(app, express, ctx) {
     // Full process restart (Railway restarts it; saved sessions reconnect automatically)
     app.post("/api/admin/restart", admin, (_q, res) => { res.json({ ok: true }); console.log("[3X] Restart requested from admin panel"); setTimeout(() => process.exit(0), 600); });
 
-    app.post("/api/admin/apk", admin, (req, res) => {
-        try { const b = Buffer.from(String((req.body || {}).base64 || ""), "base64"); fs.mkdirSync(path.join(DATA_DIR, "apk"), { recursive: true }); fs.writeFileSync(path.join(DATA_DIR, "apk", "3x-legends.apk"), b); res.json({ ok: true, size: b.length }); }
-        catch (e) { res.status(400).json({ error: e.message }); }
-    });
-
     // ---------- user (each connected number) ----------
     app.post("/api/user/login", (req, res) => {
         const phone = String((req.body || {}).phone || "").replace(/\D/g, "");
@@ -110,24 +101,49 @@ function mount(app, express, ctx) {
         for (const k of Object.keys(TEXTS)) out.texts[k] = settingsStore.get(`${p}_${k}`, "") || "";
         res.json(out);
     });
-    app.post("/api/user/settings", user, (req, res) => {
+    app.post("/api/user/settings", user, async (req, res) => {
         const p = req.phone, b = req.body || {};
         if (b.toggles) for (const k of TOGGLES) if (k in b.toggles) settingsStore.set(`${p}_${k}`, Boolean(b.toggles[k]));
         if (b.texts) for (const [k, max] of Object.entries(TEXTS)) if (k in b.texts) settingsStore.set(`${p}_${k}`, String(b.texts[k] || "").slice(0, max).trim());
         if (b.mode && ["public", "private", "group"].includes(b.mode)) settingsStore.set(`${p}_mode`, b.mode);
-        res.json({ ok: true });
+        let profileWarning = "";
+        if (b.texts && Object.prototype.hasOwnProperty.call(b.texts, "botName")) {
+            const sock = sockOf(p);
+            const name = String(b.texts.botName || config.BOT_NAME).slice(0, TEXTS.botName).trim();
+            if (sock?.user && typeof sock.updateProfileName === "function") {
+                try { await sock.updateProfileName(name); } catch (e) { profileWarning = "Settings saved, but WhatsApp did not update the profile name: " + e.message; }
+            } else profileWarning = "Name saved, but the WhatsApp profile name will update when the bot is online.";
+        }
+        res.json({ ok: true, ...(profileWarning ? { warning: profileWarning } : {}) });
     });
-    app.post("/api/user/menu-image", user, (req, res) => {
+    app.post("/api/user/menu-image", user, async (req, res) => {
         try {
             const b = String((req.body || {}).base64 || "").replace(/^data:[^,]+,/, "");
             const buf = Buffer.from(b, "base64");
             if (buf.length < 100 || buf.length > 6 * 1024 * 1024) throw new Error("Image must be under 6 MB");
             fs.mkdirSync(path.join(DATA_DIR, "userimg"), { recursive: true });
             fs.writeFileSync(path.join(DATA_DIR, "userimg", `${req.phone}.jpg`), buf);
-            res.json({ ok: true });
+            const sock = sockOf(req.phone);
+            let warning = "";
+            if (sock?.user && typeof sock.updateProfilePicture === "function") {
+                try { await sock.updateProfilePicture(`${req.phone}@s.whatsapp.net`, buf); } catch (e) { warning = "Picture saved, but WhatsApp did not update the profile photo: " + e.message; }
+            } else {
+                warning = "Picture saved for the menu; WhatsApp profile photo will update when the bot is online.";
+            }
+            res.json({ ok: true, ...(warning ? { warning } : {}) });
         } catch (e) { res.status(400).json({ error: e.message }); }
     });
-    app.delete("/api/user/menu-image", user, (req, res) => { fs.rmSync(path.join(DATA_DIR, "userimg", `${req.phone}.jpg`), { force: true }); res.json({ ok: true }); });
+    app.delete("/api/user/menu-image", user, async (req, res) => {
+        fs.rmSync(path.join(DATA_DIR, "userimg", `${req.phone}.jpg`), { force: true });
+        const sock = sockOf(req.phone), defaultImage = path.join(ROOT, "assets", "menu.jpg");
+        let warning = "";
+        if (sock?.user && typeof sock.updateProfilePicture === "function" && fs.existsSync(defaultImage)) {
+            try { await sock.updateProfilePicture(`${req.phone}@s.whatsapp.net`, fs.readFileSync(defaultImage)); } catch (e) { warning = "Menu picture reset, but WhatsApp did not reset the profile photo: " + e.message; }
+        } else {
+            warning = "Menu picture reset; WhatsApp profile photo will reset when the bot is online.";
+        }
+        res.json({ ok: true, ...(warning ? { warning } : {}) });
+    });
     app.get("/api/user/menu-image", user, (req, res) => { const f = path.join(DATA_DIR, "userimg", `${req.phone}.jpg`); res.sendFile(fs.existsSync(f) ? f : path.join(ROOT, "assets", "menu.jpg")); });
     app.post("/api/user/menu-song", user, (req, res) => {
         try {

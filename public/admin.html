@@ -13,7 +13,6 @@
   <div class="fl" id="fl"></div>
   <label id="cur">Select a file</label><textarea class="ed" id="ed" spellcheck="false"></textarea>
   <div class="row" style="margin-top:10px"><button class="btn" id="sv">💾 SAVE</button><button class="btn ghost" id="sa">💾 SAVE + RELOAD</button><button class="btn ghost" id="dl">🗑️ Delete</button></div><div id="fm"></div></div>
- <div class="card"><h3>📱 APK for download</h3><p style="color:var(--mut);font-size:13px">Upload your built APK; the website “Download APK” button serves it.</p><label class="btn sm" style="margin:0">Upload APK<input type="file" id="apk" accept=".apk" hidden></label><div id="pm"></div></div>
  <div class="card"><h3>🔴 LIVE RECORDING (all users)</h3><div class="row" style="margin:8px 0"><label style="margin:0"><input type="checkbox" id="iss" style="width:auto"> only errors / unknown commands</label><button class="btn sm" id="clr">Clear view</button></div><div class="log" id="ev"></div><h3 style="margin-top:14px">Server console</h3><div class="log" id="ln"></div></div>
 </div></div><script src="/fx.js"></script>
 <script>
@@ -42,7 +41,6 @@ $('up').onchange=async e=>{for(const f of e.target.files){const dir=prompt('Save
 async function rl(){try{const r=await api('/api/admin/reload','POST');msg('am',`Reloaded: ${r.after} commands live. Everyone stays online.`)}catch(e){msg('am',e.message,'err')}}
 $('rl').onclick=rl;$('rs').onclick=async()=>{if(confirm('Restart the server? Sessions reconnect automatically.')){await api('/api/admin/restart','POST');msg('am','Restarting... reload this page in ~20s')}};
 $('lo').onclick=async()=>{await api('/api/admin/logout','POST');location.reload()};
-$('apk').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await api('/api/admin/apk','POST',{base64:await b64(f)});msg('pm','APK uploaded ✅')}catch(x){msg('pm',x.message,'err')}};
 const t=ts=>new Date(ts).toLocaleTimeString();
 function addEv(e){if($('iss').checked&&!(e.status==='error'||e.status==='unknown'))return;if(e.status==='start')return;const d=document.createElement('div');d.className=e.status==='error'?'e':e.status==='ok'?'o':'w';d.textContent=`${t(e.t)} [${e.phone||'-'}] ${e.type}${e.cmd?' .'+e.cmd:''}${e.from?' from '+e.from:''}${e.group?' (group)':''} → ${e.status}${e.ms?' '+e.ms+'ms':''}${e.error?' | '+e.error:''}${e.stack?'\n   '+e.stack:''}`;$('ev').appendChild(d);$('ev').scrollTop=1e9}
 function addLn(l){const d=document.createElement('div');d.className=l.level==='error'?'e':l.level==='warn'?'w':'';d.textContent=`${t(l.t)} ${l.text}`;$('ln').appendChild(d);if($('ln').children.length>600)$('ln').firstChild.remove();$('ln').scrollTop=1e9}
