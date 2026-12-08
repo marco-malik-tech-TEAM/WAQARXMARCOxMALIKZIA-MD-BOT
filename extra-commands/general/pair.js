@@ -27,14 +27,14 @@ module.exports = {
   aliases: ['paircode', 'linkdevice'],
   category: 'general',
   description: 'Generate a pairing code to link a WhatsApp number',
-  usage: '.pair <number>  e.g. .pair 254712345678',
+  usage: '.pair <country-code+number>  e.g. .pair 923001234567',
   async execute(sock, msg, args, extra) {
     const chatId = extra.from;
     try {
       const q = args.join(' ').trim();
       if (!q) {
         await sock.sendMessage(chatId, {
-          text: `⚠️ *Oops!* You forgot the number 😅\n\n👉 Example:\n.pair 25478467XXXX`
+          text: `⚠️ *Oops!* You forgot the number.\n\nUse the complete number with country code, digits only. Pakistan example: *.pair 923001234567*`
         }, {
           quoted: msg
         });
@@ -48,10 +48,10 @@ module.exports = {
       }
 
       // Support comma-separated numbers, keep digits only
-      const numbers = q.split(',').map(v => v.replace(/[^0-9]/g, '')).filter(v => v.length >= 6 && v.length <= 20);
+      const numbers = q.split(',').map(v => v.replace(/[^0-9]/g, '')).filter(v => v.length >= 10 && v.length <= 15);
       if (numbers.length === 0) {
         await sock.sendMessage(chatId, {
-          text: '❌ *Invalid number format!* 🚫\n\n👉 Please use digits only (6–20 digits).'
+          text: '❌ *Invalid number format.* Use 10–15 digits with the country code. Example: *.pair 923001234567*'
         }, {
           quoted: msg
         });
@@ -65,11 +65,19 @@ module.exports = {
       }
       for (const number of numbers) {
         const whatsappID = `${number}@s.whatsapp.net`;
-        const result = await sock.onWhatsApp(whatsappID);
+        let result;
+        try {
+          result = await sock.onWhatsApp(whatsappID);
+        } catch (error) {
+          await sock.sendMessage(chatId, {
+            text: `⚠️ WhatsApp could not verify *${number}* right now. Check the number and try again when the bot is online. No pairing code was generated.`
+          }, { quoted: msg });
+          continue;
+        }
         if (!result?.[0]?.exists) {
           await sock.sendMessage(chatId, {
-            text: `🚫 Number *${number}* is not registered on WhatsApp ❌`
-          });
+            text: `🚫 WhatsApp did not find *${number}*. Check the country code and every digit. For Pakistan, enter 92 followed by the full 10-digit mobile number (example: *.pair 923001234567*). No code was generated.`
+          }, { quoted: msg });
           await sock.sendMessage(chatId, {
             react: {
               text: '🚫',
