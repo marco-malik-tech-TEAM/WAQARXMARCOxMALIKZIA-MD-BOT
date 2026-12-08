@@ -357,7 +357,11 @@ module.exports = {
             }
         } catch (error) {
             console.error("[3X] VV retrieval failed:", error.message);
-            return say(sock, from, msg, `❌ Could not retrieve that media: ${error.message || "Unknown error"}`);
+            const reason = String(error?.message || "");
+            if (/cannot derive from empty media key|empty media key|missing media key/i.test(reason)) {
+                return say(sock, from, msg, "❌ WhatsApp did not provide a usable media key for this view-once message, so the bot cannot download it. Ask the sender to resend it as a normal photo, video, or audio message.");
+            }
+            return say(sock, from, msg, `❌ Could not retrieve that media: ${reason || "Unknown error"}`);
         }
     }
 };

@@ -33,6 +33,9 @@ function mount(app, express, ctx) {
 
     // ---------- admin ----------
     app.post("/api/admin/login", (req, res) => {
+        if (!store.adminConfigured()) {
+            return res.status(503).json({ error: "Admin login is not configured. Set ADMIN_EMAIL and ADMIN_PASSWORD in the host environment." });
+        }
         if (store.limited("a:" + ip(req))) return res.status(429).json({ error: "Too many attempts. Wait 10 minutes." });
         const { email, password } = req.body || {};
         if (!store.verifyAdmin(email || "", password || "")) return res.status(401).json({ error: "Wrong email or password" });

@@ -40,8 +40,9 @@ module.exports = {
     MENU_IMAGE: path.join(__dirname, "..", "assets", "menu.jpg"),
     REPO_IMAGE: path.join(__dirname, "..", "assets", "repo.jpg"),
 
-    GITHUB_USER: process.env.GITHUB_USER || "3X-LEGENDS",
-    GITHUB_REPO: process.env.GITHUB_REPO || "3X-LEGENDS-MINI-BOT",
+    GITHUB_USER: process.env.GITHUB_USER || "marco-malik-tech-TEAM",
+    GITHUB_REPO: process.env.GITHUB_REPO || "WAQARXMARCOxMALIKZIA-MD-BOT",
+    GITHUB_REPO_PUBLIC: /^true$/i.test(process.env.GITHUB_REPO_PUBLIC || "false"),
     SITE_URL,
 
     PROXY: {

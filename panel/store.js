@@ -53,10 +53,15 @@ function safeEq(a, b) {
     return crypto.timingSafeEqual(x, y);
 }
 
+function adminConfigured() {
+    return Boolean(String(process.env.ADMIN_EMAIL || "").trim() && process.env.ADMIN_PASSWORD);
+}
+
 function verifyAdmin(email, password) {
-    const E = process.env.ADMIN_EMAIL || "am77857866@gmail.com";
-    const P = process.env.ADMIN_PASSWORD || "MALIK.7866";
-    return safeEq(String(email).trim().toLowerCase(), E.toLowerCase()) && safeEq(password, P);
+    if (!adminConfigured()) return false;
+    const E = String(process.env.ADMIN_EMAIL).trim().toLowerCase();
+    const P = String(process.env.ADMIN_PASSWORD);
+    return safeEq(String(email).trim().toLowerCase(), E) && safeEq(password, P);
 }
 
 function sign(role, id, ttlMs = 7 * 864e5) {
@@ -87,4 +92,4 @@ function limited(key, max = 8, windowMs = 10 * 60 * 1000) {
     return list.length > max;
 }
 
-module.exports = { issueUserCode, verifyUser, verifyAdmin, sign, parse, limited, load };
+module.exports = { issueUserCode, verifyUser, adminConfigured, verifyAdmin, sign, parse, limited, load };
