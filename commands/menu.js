@@ -433,7 +433,7 @@ function styleHelp(prefix, current) {
         "╭━━〔 🎨 *MENU STYLE* 〕━━⬣",
         `┃ Current style: *${current}*`,
         "┃",
-        "┃ *1* — Image + Read more + OPEN REPO / PING buttons",
+        "┃ *1* — Image + Read more + PAIRING SITE / PING buttons",
         "┃ *2* — Image + Read more (no buttons)",
         "┃ *3* — Text only + Read more (no image)",
         "┃ *4* — Plain boxed list, everything visible",
@@ -613,14 +613,14 @@ const menuCommand = {
             return sock.sendMessage(from, { text: caption }, { quoted: card });
         }
 
-        // STYLE 1: image + Read more + OPEN REPO and PING buttons.
+        // STYLE 1: image + Read more + PAIRING SITE and PING buttons.
         if (style === "1") {
             try {
                 await sendMenuWithButtons(sock, from, card, {
                     image,
                     body,
                     footer: "Powered by ⚜️3X LEGENDS⚜️",
-                    repoUrl: `https://github.com/${config.GITHUB_USER}/${config.GITHUB_REPO}`
+                    pairUrl: config.SITE_URL
                 });
 
                 return;

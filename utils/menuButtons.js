@@ -4,7 +4,7 @@
  * Menu buttons.
  *
  *  - sendMenuWithButtons(): the style-1 menu card (picture, text, and the
- *    OPEN REPO / PING buttons), sent with gifted-btns.
+ *    PAIRING SITE / PING buttons), sent with gifted-btns.
  *  - attachMenuButtons(): makes the PING button work when someone taps it.
  *    (The main message handler only reads typed text, so taps need this.)
  *  - verifiedQuote(): the "WhatsApp Business ✓ / Contact: <name>" bubble
@@ -65,7 +65,7 @@ function imageSource(image) {
     return { url: file };
 }
 
-async function sendMenuWithButtons(sock, from, quoted, { image, body, footer, repoUrl }) {
+async function sendMenuWithButtons(sock, from, quoted, { image, body, footer, pairUrl }) {
     // Same button library the rest of the bot already uses.
     const { sendButtons } = require("gifted-btns");
 
@@ -75,13 +75,13 @@ async function sendMenuWithButtons(sock, from, quoted, { image, body, footer, re
         footer,
         image: imageSource(image),
         buttons: [
-            {
+            ...(pairUrl ? [{
                 name: "cta_url",
                 buttonParamsJson: JSON.stringify({
-                    display_text: "🔗 OPEN REPO",
-                    url: repoUrl
+                    display_text: "🔐 PAIRING SITE",
+                    url: pairUrl
                 })
-            },
+            }] : []),
             {
                 id: PING_ID,
                 text: "📍 PING"
