@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin — 3X LEGENDS</title><link rel="manifest" href="/manifest.json"><link rel="icon" href="/favicon.png"><meta name="theme-color" content="#b00014">
-<link rel="stylesheet" href="/theme.css"><style>textarea.ed{height:380px;font:13px/1.45 Consolas,monospace;white-space:pre;tab-size:2}.fl{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px;background:#0008}.fl div{padding:7px 9px;border-radius:8px;cursor:pointer;font-size:13px;word-break:break-all}.fl div:hover{background:rgba(255,26,46,.2)}.fl .d{color:#ffb0b8;font-weight:700}</style></head><body>
+<link rel="stylesheet" href="/theme.css"><style>textarea.ed{height:380px;font:13px/1.45 Consolas,monospace;white-space:pre;tab-size:2}.fl{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px;background:#0008}.fl div{padding:7px 9px;border-radius:8px;cursor:pointer;font-size:13px;word-break:break-all}.fl div:hover{background:rgba(255,26,46,.2)}.fl .d{color:#ffb0b8;font-weight:700}.pwrow{display:flex;gap:8px;align-items:stretch}.pwrow input{flex:1;min-width:0}.pwrow button{min-width:54px;padding:0 12px}</style></head><body>
 <canvas id="fx"></canvas><div class="vig"></div><div class="wrap">
 <h1 class="glow" style="text-align:center;margin:10px 0">👑 3X LEGENDS — ADMIN</h1>
-<div id="login" class="card"><label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password"><div style="margin-top:14px"><button class="btn" style="width:100%" id="lg">LOGIN</button></div><div id="lm"></div></div>
+<div id="login" class="card"><label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><div class="pwrow"><input id="pw" type="password" autocomplete="current-password"><button class="btn ghost" type="button" id="togglePw" aria-label="Show password">👁️</button><button class="btn ghost" type="button" id="clearPw" aria-label="Clear password">✕</button></div><div style="margin-top:14px"><button class="btn" style="width:100%" id="lg">LOGIN</button></div><div id="lm"></div></div>
 <div id="app" hidden>
  <div class="grid" id="ov"></div>
  <div class="card"><h3>🔄 Apply changes</h3><p style="color:var(--mut);font-size:13px;margin:6px 0 12px"><b>Reload</b> = loads all edited/new commands for everyone instantly, nobody goes offline (new commands are added to the menu automatically). <b>Restart</b> = full restart; sessions reconnect on their own.</p>
@@ -18,7 +18,9 @@
 <script>
 const $=i=>document.getElementById(i),api=async(u,m='GET',b)=>{const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||r.statusText);e.d=d;throw e}return d};
 const msg=(id,t,c='ok')=>$(id).innerHTML=`<div class="msg ${c}">${String(t).replace(/</g,'&lt;')}</div>`;let cur=null,all=[],es;
-$('lg').onclick=async()=>{try{await api('/api/admin/login','POST',{email:$('em').value,password:$('pw').value});start()}catch(e){msg('lm',e.message,'err')}};
+$('togglePw').onclick=()=>{const visible=$('pw').type==='text';$('pw').type=visible?'password':'text';$('togglePw').textContent=visible?'👁️':'🙈';$('togglePw').setAttribute('aria-label',visible?'Show password':'Hide password');$('pw').focus()};
+$('clearPw').onclick=()=>{$('pw').value='';$('pw').focus();msg('lm','Password field cleared','ok')};
+$('lg').onclick=async()=>{try{await api('/api/admin/login','POST',{email:$('em').value,password:$('pw').value});start()}catch(e){msg('lm',e.message,'err');$('pw').focus();$('pw').select()}};
 $('pw').onkeydown=e=>e.key==='Enter'&&$('lg').click();
 async function start(){try{await api('/api/admin/me')}catch{return}$('login').hidden=true;$('app').hidden=false;overview();setInterval(overview,8000);files();live()}
 async function overview(){try{const o=await api('/api/admin/overview');$('ov').innerHTML=`<div class="stat"><b>${o.sessions.length}</b>Sessions</div><div class="stat"><b>${o.sessions.filter(s=>s.online).length}</b>Online</div><div class="stat"><b>${o.commands}</b>Commands</div><div class="stat"><b>${o.stats.commands}</b>Cmds run</div><div class="stat"><b>${o.stats.errors}</b>Errors</div><div class="stat"><b>${o.ramMB}MB</b>RAM</div>`}catch{}}
