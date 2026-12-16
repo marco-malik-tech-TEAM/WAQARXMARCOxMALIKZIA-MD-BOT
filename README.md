@@ -1,9 +1,9 @@
 # 3X LEGENDS MINI BOT
-Premium WhatsApp mini bot by **Marco Malik, Malik Zia, Waqar Writes**.
+Premium WhatsApp mini bot by **Marco Malik** (with Malik Zia and Waqar Writes).
 
 ## Deploy on Railway
 1. Push this folder to GitHub, then Railway -> New Project -> Deploy from repo (Dockerfile is used).
-2. Add a **Volume** mounted at `/app/data` (keeps sessions, settings, panel edits after redeploys).
+2. Add a **Volume** mounted at `/app/data` (keeps sessions, settings, panel edits, uploaded pictures and songs after redeploys).
 3. Variables: copy from `.env.example` (set `PAIR_SITE_URL`, `ADMIN_PASSWORD`, `PANEL_SECRET`).
 4. Generate a domain. Open `/` (pair), `/settings` (user settings), `/admin` (owner panel).
 
@@ -18,3 +18,9 @@ Open the site over HTTPS in Chrome and tap **Install App**. The site installs as
 
 ## Official channel
 https://whatsapp.com/channel/0029VbE1PSOGzzKS8DCvLM32
+
+## Security notes
+
+- Never commit `.env`, real passwords, WhatsApp session files, or GitHub tokens.
+- Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `PANEL_SECRET` as host secrets.
+- The settings panel stores all settings, uploaded images, and menu songs under `DATA_DIR`; use a persistent volume in production.
