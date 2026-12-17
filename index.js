@@ -744,10 +744,28 @@ async function _0xkkmp4(_0x7htyz, _0x3vlpo) {
                     : _0xm2wg3);
                 const _0xvxazt = _0x0vfwp(_0xpp4pe.message) ||
                     _0xpp4pe.message;
+                const _nativeFlowParams = _0xvxazt.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson;
+                let _nativeFlowSelection = "";
+                try {
+                    const _parsedFlow = typeof _nativeFlowParams === "string"
+                        ? JSON.parse(_nativeFlowParams)
+                        : _nativeFlowParams;
+                    _nativeFlowSelection = _parsedFlow?.selectedRowId ||
+                        _parsedFlow?.row_id ||
+                        _parsedFlow?.id ||
+                        "";
+                } catch (_flowParseError) { }
+                const _listSelection = _0xvxazt.listResponseMessage?.singleSelectReply?.selectedRowId ||
+                    _0xvxazt.listResponseMessage?.singleSelectReply?.selectedRowID ||
+                    _0xvxazt.buttonsResponseMessage?.selectedButtonId ||
+                    _0xvxazt.templateButtonReplyMessage?.selectedId ||
+                    _nativeFlowSelection ||
+                    "";
                 const _0xsb2qi = _0xvxazt.conversation ||
                     _0xvxazt.extendedTextMessage?.text ||
                     _0xvxazt.imageMessage?.caption ||
-                    _0xvxazt.videoMessage?.caption || "";
+                    _0xvxazt.videoMessage?.caption ||
+                    _listSelection || "";
                 if (_0x903py && !_0xdqdyd) {
                     const _0xnksi3 = await _0xmar4k(_0xjy6jt, _0xm2wg3, _0x0nl88, _0xpp4pe, _0xsb2qi, _0xvxazt);
                     if (_0xnksi3)
@@ -782,6 +800,7 @@ async function _0xkkmp4(_0x7htyz, _0x3vlpo) {
                     isGroup: _0x903py,
                     fromMe: _0xdqdyd,
                     sessionOwner: _0x3vlpo,
+                    prefix: _0xiui9o,
                     pushName: _0xpp4pe.pushName || "",
                     id: _0x7htyz
                 });
