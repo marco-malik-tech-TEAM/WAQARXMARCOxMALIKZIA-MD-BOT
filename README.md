@@ -9,6 +9,7 @@ Premium WhatsApp mini bot by **Marco Malik** (with Malik Zia and Waqar Writes).
 
 ## Admin (`/admin`)
 Edit / upload / delete files, add commands, **Reload** (all users keep running, new commands join the menu automatically), Restart, and view live command/error logs.
+The admin page also has four fixed visual presets saved in that browser and a WhatsApp share action for the public site URL. The theme selection is local to the admin browser; it does not change every visitor's site theme.
 
 ## User Settings (`/settings`)
 Each person who connects gets a personal login code on WhatsApp (`.settingscode` for a new one) to change bot name, menu picture, prefix, mode and ON/OFF switches.

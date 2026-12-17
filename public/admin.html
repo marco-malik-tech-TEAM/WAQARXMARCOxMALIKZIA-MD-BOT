@@ -5,6 +5,7 @@
 <h1 class="glow" style="text-align:center;margin:10px 0">👑 3X LEGENDS — ADMIN</h1>
 <div id="login" class="card"><label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><div class="pwrow"><input id="pw" type="password" autocomplete="current-password"><button class="btn ghost" type="button" id="togglePw" aria-label="Show password">👁️</button><button class="btn ghost" type="button" id="clearPw" aria-label="Clear password">✕</button></div><div style="margin-top:14px"><button class="btn" style="width:100%" id="lg">LOGIN</button></div><div id="lm"></div></div>
 <div id="app" hidden>
+ <div class="card"><h3>🎨 Appearance &amp; sharing</h3><div class="row" style="margin-top:10px"><label for="themeChoice" style="margin:0">This browser's admin theme<select id="themeChoice" aria-label="Choose admin theme"><option value="red">Legends Red</option><option value="ocean">Ocean Blue</option><option value="forest">Forest Green</option><option value="violet">Royal Violet</option></select></label><button class="btn ghost" id="shareWhatsApp" type="button">Share site on WhatsApp</button></div><small style="color:var(--mut)">Theme choice is saved in this browser. Sharing opens WhatsApp with the public site link ready to send.</small></div>
  <div class="grid" id="ov"></div>
  <div class="card"><h3>🔄 Apply changes</h3><p style="color:var(--mut);font-size:13px;margin:6px 0 12px"><b>Reload</b> = loads all edited/new commands for everyone instantly, nobody goes offline (new commands are added to the menu automatically). <b>Restart</b> = full restart; sessions reconnect on their own.</p>
  <div class="row"><button class="btn" id="rl">⚡ RELOAD COMMANDS</button><button class="btn ghost" id="rs">♻️ RESTART SERVER</button><button class="btn ghost" id="lo">🚪 Logout</button></div><div id="am"></div></div>
@@ -18,6 +19,11 @@
 <script>
 const $=i=>document.getElementById(i),api=async(u,m='GET',b)=>{const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||r.statusText);e.d=d;throw e}return d};
 const msg=(id,t,c='ok')=>$(id).innerHTML=`<div class="msg ${c}">${String(t).replace(/</g,'&lt;')}</div>`;let cur=null,all=[],es;
+const THEME_COLORS={red:'#b00014',ocean:'#075b85',forest:'#12643c',violet:'#542d91'};
+function setAdminTheme(theme){const safe=Object.hasOwn(THEME_COLORS,theme)?theme:'red';document.documentElement.dataset.theme=safe;$('themeChoice').value=safe;localStorage.setItem('3x-admin-theme',safe);document.querySelector('meta[name="theme-color"]').content=THEME_COLORS[safe]}
+$('themeChoice').onchange=()=>setAdminTheme($('themeChoice').value);
+$('shareWhatsApp').onclick=()=>{const text=`3X LEGENDS bot website: ${location.origin}`;window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,'_blank','noopener,noreferrer')};
+setAdminTheme(localStorage.getItem('3x-admin-theme')||'red');
 $('togglePw').onclick=()=>{const visible=$('pw').type==='text';$('pw').type=visible?'password':'text';$('togglePw').textContent=visible?'👁️':'🙈';$('togglePw').setAttribute('aria-label',visible?'Show password':'Hide password');$('pw').focus()};
 $('clearPw').onclick=()=>{$('pw').value='';$('pw').focus();msg('lm','Password field cleared','ok')};
 $('lg').onclick=async()=>{try{await api('/api/admin/login','POST',{email:$('em').value,password:$('pw').value});start()}catch(e){msg('lm',e.message,'err');$('pw').focus();$('pw').select()}};
