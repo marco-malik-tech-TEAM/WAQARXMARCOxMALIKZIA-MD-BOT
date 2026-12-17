@@ -183,6 +183,31 @@
       "description": "Optional YouTube cookies JSON for permitted downloads. Keep this secret.",
       "value": "",
       "required": false
+    },
+    "GOOGLE_CLIENT_ID": {
+      "description": "Google OAuth client ID for the authorized YouTube uploader.",
+      "value": "",
+      "required": false
+    },
+    "GOOGLE_CLIENT_SECRET": {
+      "description": "Google OAuth client secret. Keep this value private.",
+      "value": "",
+      "required": false
+    },
+    "GOOGLE_REDIRECT_URI": {
+      "description": "OAuth callback URL, for example https://your-domain.up.railway.app/api/youtube/oauth/callback.",
+      "value": "",
+      "required": false
+    },
+    "YOUTUBE_ENCRYPTION_KEY": {
+      "description": "Random secret used to encrypt YouTube refresh tokens. Generate a new private 32-byte key.",
+      "value": "",
+      "required": false
+    },
+    "YOUTUBE_UPLOAD_ENABLED": {
+      "description": "Keep false until Google OAuth and an authorized upload flow are configured; use true to enable it.",
+      "value": "false",
+      "required": false
     }
   }
 }
