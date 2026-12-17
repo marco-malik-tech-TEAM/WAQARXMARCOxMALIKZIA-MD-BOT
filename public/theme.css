@@ -31,3 +31,12 @@ label{display:block;color:var(--mut);font-size:13px;margin:12px 0 6px}
 .log{font:12px/1.5 Consolas,monospace;background:#000b;border:1px solid var(--line);border-radius:12px;padding:10px;height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word}
 .log .e{color:#ff6070}.log .w{color:#ffc15a}.log .o{color:#7dffb0}
 @media(max-width:560px){.code{font-size:26px;letter-spacing:3px}}
+:root[data-theme="ocean"]{--red:#40caff;--red2:#075b85;--dark:#03101b;--card:rgba(2,24,38,.78);--line:rgba(64,202,255,.35);--txt:#edfaff;--mut:#9fc4d2}
+:root[data-theme="forest"]{--red:#59db91;--red2:#12643c;--dark:#06140d;--card:rgba(6,30,18,.78);--line:rgba(89,219,145,.34);--txt:#f0fff5;--mut:#a4c9b1}
+:root[data-theme="violet"]{--red:#c39aff;--red2:#542d91;--dark:#10091b;--card:rgba(27,14,43,.78);--line:rgba(195,154,255,.34);--txt:#faf5ff;--mut:#c0afd5}
+:root[data-theme]:not([data-theme="red"]) .vig{background:radial-gradient(ellipse at 50% 30%,transparent 35%,rgba(0,0,0,.75)),linear-gradient(180deg,var(--dark),transparent 30%)}
+:root[data-theme]:not([data-theme="red"]) .card{box-shadow:0 0 30px rgba(0,0,0,.28),inset 0 0 40px rgba(0,0,0,.14)}
+:root[data-theme]:not([data-theme="red"]) .btn:not(.ghost),:root[data-theme]:not([data-theme="red"]) .tabs button.on{background:linear-gradient(135deg,var(--red),var(--red2));box-shadow:0 0 18px rgba(0,0,0,.25)}
+:root[data-theme]:not([data-theme="red"]) .btn:hover{box-shadow:0 0 30px rgba(0,0,0,.4)}
+:root[data-theme]:not([data-theme="red"]) input:focus,:root[data-theme]:not([data-theme="red"]) textarea:focus,:root[data-theme]:not([data-theme="red"]) select:focus{box-shadow:0 0 12px rgba(255,255,255,.16)}
+:root[data-theme]:not([data-theme="red"]) .tg input:checked+span{background:var(--red2);box-shadow:0 0 14px rgba(0,0,0,.25)}

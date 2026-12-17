@@ -6,9 +6,10 @@ const ytdl = require('@distube/ytdl-core');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { execFile } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const { promisify } = require('util');
 const config = require('../../config');
+const ffmpegPath = require('../../utils/ffmpegPath');
 
 const MAX_BYTES = 48 * 1024 * 1024;
 const TIMEOUT = 30000;
@@ -37,6 +38,50 @@ async function bufferFromStream(response) {
   return Buffer.concat(chunks, total);
 }
 
+function transcodeToMp3(input) {
+  return new Promise((resolve, reject) => {
+    const ffmpeg = spawn(ffmpegPath, [
+      '-hide_banner', '-loglevel', 'error', '-i', 'pipe:0',
+      '-vn', '-codec:a', 'libmp3lame', '-b:a', '128k', '-f', 'mp3', 'pipe:1'
+    ], { stdio: ['pipe', 'pipe', 'pipe'] });
+    const chunks = [];
+    let total = 0;
+    let stderr = '';
+    let settled = false;
+
+    const fail = error => {
+      if (settled) return;
+      settled = true;
+      try { input.unpipe(ffmpeg.stdin); } catch (_) {}
+      try { ffmpeg.kill('SIGKILL'); } catch (_) {}
+      reject(error);
+    };
+
+    ffmpeg.on('error', fail);
+    ffmpeg.stderr.on('data', chunk => {
+      if (stderr.length < 4096) stderr += chunk.toString().slice(0, 4096 - stderr.length);
+    });
+    ffmpeg.stdout.on('data', chunk => {
+      total += chunk.length;
+      if (total > MAX_BYTES) return fail(new Error('The audio file is larger than 48 MB.'));
+      chunks.push(chunk);
+    });
+    ffmpeg.stdout.on('error', fail);
+    ffmpeg.stdin.on('error', error => {
+      if (error.code !== 'EPIPE') fail(error);
+    });
+    input.on('error', fail);
+    ffmpeg.on('close', code => {
+      if (settled) return;
+      if (code !== 0) return fail(new Error(`MP3 conversion failed${stderr ? `: ${stderr.trim()}` : '.'}`));
+      if (total < 5000) return fail(new Error('The converted audio is empty.'));
+      settled = true;
+      resolve(Buffer.concat(chunks, total));
+    });
+    input.pipe(ffmpeg.stdin);
+  });
+}
+
 async function getAudioUrl(videoUrl) {
   const endpoints = [
     `https://yt-dl.officialhectormanuel.workers.dev/?url=${encodeURIComponent(videoUrl)}`,
@@ -61,18 +106,23 @@ async function getAudioUrl(videoUrl) {
   throw lastError || new Error('All audio sources are unavailable.');
 }
 
-async function downloadAudio(videoUrl) {
+async function downloadAudio(videoUrl, dependencies = {}) {
   let lastError;
+  const createStream = dependencies.ytdl || ytdl;
+  const convert = dependencies.transcodeToMp3 || transcodeToMp3;
+  const runYtDlp = dependencies.execFileAsync || execFileAsync;
+  const getRemoteAudioUrl = dependencies.getAudioUrl || getAudioUrl;
+  const httpGet = dependencies.axiosGet || axios.get;
 
   try {
     // Try the direct stream first; this avoids depending on third-party APIs
     // that frequently change or become unavailable on Railway.
-    const stream = ytdl(videoUrl, {
+    const stream = createStream(videoUrl, {
       filter: 'audioonly', quality: 'highestaudio',
       highWaterMark: 1 << 20,
       requestOptions: { timeout: 120000 }
     });
-    return bufferFromStream({ data: stream });
+    return await convert(stream);
   } catch (error) {
     lastError = error;
   }
@@ -80,7 +130,7 @@ async function downloadAudio(videoUrl) {
   try {
     // Local fallback bundled into the Docker image. It does not depend on a
     // third-party converter API and returns an MP3 through ffmpeg.
-    const { stdout } = await execFileAsync('yt-dlp', [
+    const { stdout } = await runYtDlp('yt-dlp', [
       '--no-playlist', '--no-warnings', '--quiet',
       '--extract-audio', '--audio-format', 'mp3', '--audio-quality', '128K',
       '--max-filesize', `${MAX_BYTES}`, '--output', '-', videoUrl
@@ -92,8 +142,8 @@ async function downloadAudio(videoUrl) {
   }
 
   try {
-    const audioUrl = await getAudioUrl(videoUrl);
-    const response = await axios.get(audioUrl, {
+    const audioUrl = await getRemoteAudioUrl(videoUrl);
+    const response = await httpGet(audioUrl, {
       responseType: 'stream', timeout: 120000,
       maxContentLength: MAX_BYTES, maxBodyLength: MAX_BYTES,
       headers: { 'User-Agent': 'Mozilla/5.0' }
@@ -112,6 +162,8 @@ module.exports = {
   category: 'media',
   description: 'Download a YouTube audio and send it as an MP3 document',
   usage: '.play3 <song name>',
+  downloadAudio,
+  transcodeToMp3,
   ownerOnly: false,
   async execute(sock, msg, args, extra = {}) {
     const chatId = extra.from || msg?.key?.remoteJid;

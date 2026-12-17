@@ -7,6 +7,7 @@ const config = require("../config/config");
 const settingsStore = require("../utils/settingsStore");
 const { isOwner } = require("../utils/auth");
 const { sendMenuWithButtons, attachMenuButtons, verifiedQuote } = require("../utils/menuButtons");
+const { categoryPage, commandPage, sendPicker } = require("../utils/menuPicker");
 
 const {
     formatUptime,
@@ -82,6 +83,7 @@ const ROOT_FILE_SECTION = {
     mode: "OWNER",
     repo: "MAIN",
     tools: "TOOLS",
+    ytsetup: "OWNER",
     vv: "OWNER"
 };
 
@@ -434,7 +436,7 @@ function styleHelp(prefix, current) {
         `┃ Current style: *${current}*`,
         "┃",
         "┃ *1* — Image + Read more + PAIRING SITE / PING buttons",
-        "┃ *2* — Image + Read more (no buttons)",
+        "┃ *2* — Image + tappable category and command lists",
         "┃ *3* — Text only + Read more (no image)",
         "┃ *4* — Plain boxed list, everything visible",
         "┃",
@@ -522,6 +524,15 @@ const menuCommand = {
 
         // .menu list
         if (first === "list") {
+            if (getStyle(extra) === "2") {
+                return sendPicker(sock, from, categoryPage({
+                    order,
+                    groups,
+                    prefix,
+                    icons: SECTION_ICON
+                }), msg);
+            }
+
             const lines = order.map(section =>
                 `┃ ${SECTION_ICON[section]} ${prefix}menu ${section.toLowerCase()} ➜ ${groups.get(section).length}`
             );
@@ -550,6 +561,17 @@ const menuCommand = {
                         FOOTER
                     ].join("\n")
                 }, { quoted: msg });
+            }
+
+            if (getStyle(extra) === "2") {
+                const items = (groups.get(section) || [])
+                    .map(name => extra.commands?.get(name))
+                    .filter(Boolean);
+                return sendPicker(sock, from, commandPage({
+                    section,
+                    commands: items,
+                    prefix
+                }), msg);
             }
 
             return sock.sendMessage(from, {
@@ -610,7 +632,18 @@ const menuCommand = {
         const image = getMenuImage(CURRENT_PHONE);
 
         if (!image) {
-            return sock.sendMessage(from, { text: caption }, { quoted: card });
+            const sent = await sock.sendMessage(from, { text: caption }, { quoted: card });
+            if (style === "2") {
+                await sendPicker(sock, from, categoryPage({
+                    order,
+                    groups,
+                    prefix,
+                    icons: SECTION_ICON
+                }), msg).catch(error => {
+                    console.error("[3X] Interactive menu list failed:", error.message);
+                });
+            }
+            return sent;
         }
 
         // STYLE 1: image + Read more + PAIRING SITE and PING buttons.
@@ -632,12 +665,32 @@ const menuCommand = {
             }
         }
 
-        // STYLE 2 (and the fallback for style 1): image + Read more, no buttons.
+        // STYLE 2 (and the fallback for style 1): image plus paginated,
+        // tappable category/command lists. List selection is normalized by
+        // the main message handler and dispatched like a typed command.
         try {
-            return await sock.sendMessage(from, {
+            const sent = await sock.sendMessage(from, {
                 image,
                 caption
             }, { quoted: card });
+
+            if (style === "2") {
+                try {
+                    await sendPicker(sock, from, categoryPage({
+                        order,
+                        groups,
+                        prefix,
+                        icons: SECTION_ICON
+                    }), msg);
+                } catch (pickerError) {
+                    console.error("[3X] Interactive menu list failed:", pickerError.message);
+                    await sock.sendMessage(from, {
+                        text: `Interactive lists are unavailable in this WhatsApp client. Use ${prefix}menu list, then ${prefix}menu <category>.`
+                    }, { quoted: msg }).catch(() => { });
+                }
+            }
+
+            return sent;
         } catch (error) {
             console.error(
                 "[3X] Menu image send failed:",
@@ -646,6 +699,46 @@ const menuCommand = {
 
             return sock.sendMessage(from, { text: caption }, { quoted: card });
         }
+    }
+};
+
+const menuPickCommand = {
+    name: "menupick",
+    hidden: true,
+
+    async execute(sock, from, args, msg, extra = {}) {
+        const prefix = extra.prefix || config.PREFIX || ".";
+        const { groups, order } = groupCommands(extra.commands);
+        const requested = String(args[0] || "").trim();
+        const page = args[1];
+
+        if (requested.toLowerCase() === "_categories") {
+            return sendPicker(sock, from, categoryPage({
+                order,
+                groups,
+                page,
+                prefix,
+                icons: SECTION_ICON
+            }), msg);
+        }
+
+        const section = findSection(requested, order);
+        if (!section) {
+            return sock.sendMessage(from, {
+                text: `❌ Unknown menu category. Send ${prefix}menu to reopen the menu.`
+            }, { quoted: msg });
+        }
+
+        const items = (groups.get(section) || [])
+            .map(name => extra.commands?.get(name))
+            .filter(Boolean);
+
+        return sendPicker(sock, from, commandPage({
+            section,
+            commands: items,
+            page,
+            prefix
+        }), msg);
     }
 };
 
@@ -710,4 +803,4 @@ menuCommand.execute = async function (sock, from, args, msg, extra = {}) {
     return result;
 };
 
-module.exports = [menuCommand, menuStyleCommand];
+module.exports = [menuCommand, menuStyleCommand, menuPickCommand];

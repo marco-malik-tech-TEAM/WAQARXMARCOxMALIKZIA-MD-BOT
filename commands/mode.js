@@ -6,6 +6,11 @@ const { isOwner } = require("../utils/auth");
 
 const MODES = ["public", "private", "group"];
 
+function normalizeMode(value) {
+    const mode = String(value || "").toLowerCase().trim();
+    return mode === "all" ? "public" : mode;
+}
+
 function say(sock, from, msg, text) {
     return sock.sendMessage(from, { text }, { quoted: msg });
 }
@@ -29,18 +34,18 @@ module.exports = {
 
         const key = `${sessionOwner}_mode`;
         const current = String(settingsStore.get(key, config.MODE || "PUBLIC")).toLowerCase();
-        const requested = String(args[0] || "").toLowerCase().trim();
+        const requested = normalizeMode(args[0]);
 
         if (!requested || !MODES.includes(requested)) {
             return say(sock, from, msg, [
                 "╭━━〔 🛡️ *BOT MODE* 〕━━⬣",
                 `┃ Current: *${current.toUpperCase()}*`,
                 "┃",
-                "┃ 🌐 *public* — everyone can use commands",
+                "┃ 🌐 *all / public* — everyone can use commands in chats where the bot is present",
                 "┃ 🔒 *private* — only the bot owner can use commands",
                 "┃ 👥 *group* — everyone can use commands in groups; private chats are owner-only",
                 "┃",
-                `┃ Usage: *${config.PREFIX}mode public*`,
+                `┃ Usage: *${config.PREFIX}mode all* (or public)`,
                 `┃        *${config.PREFIX}mode private*`,
                 `┃        *${config.PREFIX}mode group*`,
                 "╰━━━━━━━━━━━━━━━━━━⬣"
@@ -50,7 +55,7 @@ module.exports = {
         settingsStore.set(key, requested);
 
         const descriptions = {
-            public: "Everyone can now use the bot.",
+            public: "Everyone can use commands in direct chats with the bot and groups that the bot has joined.",
             private: "Only the bot owner can use commands.",
             group: "Commands are enabled in groups; private chats are owner-only."
         };
@@ -63,3 +68,5 @@ module.exports = {
         );
     }
 };
+
+module.exports.normalizeMode = normalizeMode;

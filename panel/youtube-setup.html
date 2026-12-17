@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>YouTube Setup · 3X LEGENDS</title>
+  <style>
+    :root{color-scheme:dark;--bg:#09101d;--panel:#111c2e;--line:#25344b;--text:#edf3fb;--muted:#aab8ca;--accent:#ff4f60;--ok:#44d19b;--warn:#ffd26a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182944 0,#09101d 58%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:28px 16px}
+    main{max-width:820px;margin:0 auto}.brand{font-size:12px;letter-spacing:.18em;color:#ff818c;font-weight:800}.card{background:rgba(17,28,46,.96);border:1px solid var(--line);border-radius:18px;padding:24px;margin:18px 0;box-shadow:0 18px 60px #0004}
+    h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:8px 0 10px}h2{font-size:19px;margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:13px;color:var(--muted)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-weight:650;font-size:14px;margin:13px 0 6px}input,select,textarea{width:100%;border:1px solid #354761;border-radius:10px;background:#0a1423;color:var(--text);padding:12px;font:inherit}textarea{min-height:120px;resize:vertical}input[type=file]{padding:10px}.check{display:flex;align-items:flex-start;gap:10px;font-weight:450}.check input{width:18px;height:18px;margin:3px 0 0;flex:none}
+    button{border:0;border-radius:10px;background:var(--accent);color:white;font:inherit;font-weight:700;font-size:15px;padding:12px 17px;cursor:pointer}button.secondary{background:#263750}button.danger{background:#542631}button:disabled{opacity:.55;cursor:wait}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.status{padding:12px 14px;border-radius:10px;background:#0b1727;margin:12px 0;color:var(--muted);white-space:pre-wrap}.status.ok{border:1px solid #27674f;color:var(--ok)}.status.err{border:1px solid #713743;color:#ffadb5}.status.warn{border:1px solid #6e5b2b;color:var(--warn)}
+    .job{border-top:1px solid var(--line);padding:13px 0;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.job-title{font-weight:700;overflow-wrap:anywhere}.job-meta{font-size:13px;color:var(--muted)}.job button{padding:8px 11px;font-size:13px}.hidden{display:none!important}.pill{display:inline-block;border-radius:999px;background:#213149;padding:3px 9px;font-size:12px;text-transform:capitalize}
+    @media(max-width:600px){.row{grid-template-columns:1fr}.card{padding:18px}.job{display:block}.job button{margin-top:9px}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="brand">3X LEGENDS · YT SETUP</div>
+  <h1>Connect YouTube & schedule uploads</h1>
+  <p class="muted">This private page is opened from a temporary WhatsApp setup link. Google grants upload access only to the YouTube channel you authorize.</p>
+  <div id="notice" class="status" role="status" aria-live="polite">Checking setup link and connection…</div>
+
+  <section id="connectCard" class="card hidden">
+    <h2>Connect your channel</h2>
+    <p class="muted">Choose the Google account that owns the YouTube channel you want to use. The bot requests only YouTube upload permission, and encrypts its refresh token at rest.</p>
+    <button id="connectBtn" type="button">Continue with Google</button>
+  </section>
+
+  <section id="uploadCard" class="card hidden">
+    <h2>Schedule a video</h2>
+    <p class="small">Upload an MP4, MOV, WebM, MKV, or AVI file (up to 250 MB). The video file stays in the bot’s persistent storage until its upload completes.</p>
+    <form id="uploadForm">
+      <label for="video">Video file</label><input id="video" name="video" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,video/x-msvideo,.mp4,.mov,.webm,.mkv,.avi" required>
+      <label for="title">Title (required, max 100 characters)</label><input id="title" name="title" maxlength="100" required>
+      <label for="description">Description (optional, max 5,000 characters)</label><textarea id="description" name="description" maxlength="5000"></textarea>
+      <div class="row">
+        <div><label for="categoryId">Category</label><select id="categoryId" name="categoryId" required>
+          <option value="">Choose a category</option><option value="1">Film & Animation</option><option value="2">Autos & Vehicles</option><option value="10">Music</option><option value="15">Pets & Animals</option><option value="17">Sports</option><option value="19">Travel & Events</option><option value="20">Gaming</option><option value="22">People & Blogs</option><option value="23">Comedy</option><option value="24">Entertainment</option><option value="25">News & Politics</option><option value="26">Howto & Style</option><option value="27">Education</option><option value="28">Science & Technology</option><option value="29">Nonprofits & Activism</option>
+        </select></div>
+        <div><label for="privacy">Visibility after upload</label><select id="privacy" name="privacy"><option value="unlisted">Unlisted</option><option value="private">Private</option><option value="public">Public</option></select></div>
+      </div>
+      <label for="scheduledAt">Upload date and time (your browser’s local time)</label><input id="scheduledAt" name="scheduledAt" type="datetime-local" required>
+      <label for="madeForKids">Is this video made for kids?</label><select id="madeForKids" required><option value="">Choose Yes or No</option><option value="no">No, it is not made for kids</option><option value="yes">Yes, it is made for kids</option></select>
+      <label class="check"><input id="rightsConfirmed" type="checkbox" required><span>I own this video or have explicit permission to upload and publish it. I will not use a social-media download unless I have the rights to repost it.</span></label>
+      <div class="actions"><button id="scheduleBtn" type="submit">Upload video & save schedule</button></div>
+    </form>
+  </section>
+
+  <section id="jobsCard" class="card hidden">
+    <h2>Your scheduled uploads</h2>
+    <div id="jobs"><p class="muted">No scheduled videos yet.</p></div>
+    <div class="actions"><button id="disconnectBtn" class="danger" type="button">Disconnect YouTube</button></div>
+  </section>
+  <p class="small">Do not share the setup URL. It expires after 15 minutes and can be used once. Scheduled videos depend on the bot service and its persistent volume being available.</p>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const notice = $("notice");
+  let setupToken = new URLSearchParams(location.hash.slice(1)).get("token") || "";
+  const show = (el, yes = true) => el.classList.toggle("hidden", !yes);
+  function message(text, kind = "") { notice.textContent = text; notice.className = `status ${kind}`.trim(); }
+  const localValue = date => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  const min = new Date(Date.now() + 70_000);
+  $("scheduledAt").min = localValue(min);
+  $("scheduledAt").value = localValue(new Date(Date.now() + 60 * 60_000));
+
+  async function api(url, options = {}) {
+    const response = await fetch(url, { credentials: "same-origin", ...options });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
+    return data;
+  }
+
+  function renderJobs(items) {
+    const root = $("jobs"); root.replaceChildren();
+    if (!items.length) { const p = document.createElement("p"); p.className = "muted"; p.textContent = "No scheduled videos yet."; root.append(p); return; }
+    for (const item of items) {
+      const row = document.createElement("div"); row.className = "job";
+      const body = document.createElement("div");
+      const title = document.createElement("div"); title.className = "job-title"; title.textContent = item.title;
+      const meta = document.createElement("div"); meta.className = "job-meta";
+      const date = new Date(item.scheduledAt).toLocaleString();
+      meta.textContent = `${date} · ${item.privacy} · ${item.status}${item.lastError ? ` · ${item.lastError}` : ""}`;
+      body.append(title, meta);
+      if (item.videoId) { const link = document.createElement("a"); link.href = `https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}`; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Open video"; body.append(link); }
+      row.append(body);
+      if (item.status === "scheduled") {
+        const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "secondary"; cancel.textContent = "Cancel";
+        cancel.addEventListener("click", async () => { try { await api(`/api/youtube/jobs/${encodeURIComponent(item.id)}`, { method: "DELETE" }); await loadJobs(); message("Scheduled upload cancelled.", "ok"); } catch (error) { message(error.message, "err"); } });
+        row.append(cancel);
+      }
+      root.append(row);
+    }
+  }
+
+  async function loadJobs() {
+    const data = await api("/api/youtube/jobs"); renderJobs(data.jobs || []);
+  }
+
+  async function initialize() {
+    const params = new URLSearchParams(location.search);
+    const result = params.get("result");
+    if (result) history.replaceState({}, "", location.pathname);
+    if (result === "connected") message("Google authorization is complete. Choose a video, category and upload time below.", "ok");
+    else if (result === "cancelled") message("Google authorization was cancelled. You can run .ytsetup in WhatsApp to try again.", "warn");
+    else if (result === "error") message("Google authorization did not complete. Check OAuth configuration, then run .ytsetup again.", "err");
+
+    let connected = false;
+    try { connected = Boolean((await api("/api/youtube/me")).connected); } catch { connected = false; }
+    if (connected) {
+      show($("uploadCard")); show($("jobsCard"));
+      if (!result) message("YouTube channel is connected.", "ok");
+      try { await loadJobs(); } catch (error) { message(error.message, "err"); }
+      return;
+    }
+    show($("connectCard"));
+    if (setupToken) {
+      history.replaceState({}, "", location.pathname);
+      message("Temporary setup link is ready in this browser. Continue to Google when ready.", "ok");
+      return;
+    }
+    if (!result) message("Open this page from the private .ytsetup link in WhatsApp, or connect again using a fresh link.", "warn");
+  }
+
+  $("connectBtn").addEventListener("click", async () => {
+    if (!setupToken) { message("Setup link is missing or already used. Run .ytsetup in WhatsApp for a fresh link.", "err"); return; }
+    $("connectBtn").disabled = true;
+    const token = setupToken;
+    setupToken = "";
+    try {
+      const data = await api("/api/youtube/oauth/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) });
+      location.assign(data.url);
+    } catch (error) { message(`${error.message} If the link was consumed, run .ytsetup in WhatsApp for a fresh link.`, "err"); $("connectBtn").disabled = false; }
+  });
+
+  $("uploadForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = $("scheduleBtn"); button.disabled = true;
+    message("Uploading the video to secure bot storage and saving your schedule…");
+    try {
+      const form = new FormData();
+      form.append("video", $("video").files[0]);
+      for (const key of ["title", "description", "categoryId", "privacy"]) form.append(key, $(key).value);
+      const scheduled = new Date($("scheduledAt").value);
+      if (!Number.isFinite(scheduled.getTime())) throw new Error("Choose a valid upload time.");
+      form.append("scheduledAt", scheduled.toISOString());
+      form.append("rightsConfirmed", $("rightsConfirmed").checked ? "yes" : "no");
+      form.append("madeForKids", $("madeForKids").value);
+      const response = await fetch("/api/youtube/jobs", { method: "POST", credentials: "same-origin", body: form });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
+      $("uploadForm").reset(); $("scheduledAt").value = localValue(new Date(Date.now() + 60 * 60_000));
+      await loadJobs(); message(`Schedule saved for ${new Date(data.job.scheduledAt).toLocaleString()}. Keep the bot service and persistent volume available.`, "ok");
+    } catch (error) { message(error.message, "err"); }
+    finally { button.disabled = false; }
+  });
+
+  $("disconnectBtn").addEventListener("click", async () => {
+    if (!confirm("Disconnect YouTube and cancel pending scheduled uploads for this channel?")) return;
+    try { await api("/api/youtube/disconnect", { method: "POST" }); location.reload(); }
+    catch (error) { message(error.message, "err"); }
+  });
+
+  initialize().catch(error => message(error.message, "err"));
+})();
+</script>
+</body>
+</html>
