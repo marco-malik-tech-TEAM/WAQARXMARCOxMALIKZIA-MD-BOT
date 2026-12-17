@@ -4,6 +4,7 @@
 // your edits (as long as DATA_DIR is on a persistent volume).
 const fs = require("fs");
 const path = require("path");
+const vm = require("vm");
 const { ROOT, DATA_DIR } = require("./paths");
 
 const OVER = path.join(DATA_DIR, "overrides");
@@ -22,14 +23,40 @@ function walk(dir, base = dir, out = []) {
     return out;
 }
 
+function validOverride(rel, source) {
+    if (/\.json$/i.test(rel)) {
+        try { JSON.parse(source); return true; } catch { return false; }
+    }
+    if (/\.(js|cjs)$/i.test(rel)) {
+        try { new vm.Script(`(function(){${source}\n})`, { filename: rel }); return true; } catch { return false; }
+    }
+    return true;
+}
+
+function quarantine(rel) {
+    try {
+        const failed = path.join(DATA_DIR, "overrides-failed", `${Date.now()}__${rel.replace(/\//g, "__")}`);
+        fs.mkdirSync(path.dirname(failed), { recursive: true });
+        fs.renameSync(path.join(OVER, rel), failed);
+        console.error(`[3X] Ignored invalid persisted override: ${rel}`);
+    } catch (e) {
+        console.error(`[3X] Could not quarantine invalid override ${rel}:`, e.message);
+    }
+}
+
 function apply() {
     let n = 0;
     try {
         for (const rel of walk(OVER)) {
+            const sourcePath = path.join(OVER, rel);
             const dest = path.join(ROOT, rel);
             if (!dest.startsWith(ROOT)) continue;
+            try {
+                const source = fs.readFileSync(sourcePath, "utf8");
+                if (!validOverride(rel, source)) { quarantine(rel); continue; }
+            } catch { continue; }
             fs.mkdirSync(path.dirname(dest), { recursive: true });
-            fs.copyFileSync(path.join(OVER, rel), dest);
+            fs.copyFileSync(sourcePath, dest);
             n++;
         }
         for (const rel of readTombs()) {

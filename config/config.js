@@ -5,12 +5,16 @@ const path = require("path");
 // Comma-separated list of owner/developer numbers, digits only, e.g.
 // OWNER_NUMBER=923377857866,923136302967,923497083071
 // Falls back to the three owner numbers below when the env var isn't set.
-const OWNER_NUMBER = (
-    process.env.OWNER_NUMBER || "923377857866,923136302967,923497083071"
-)
-    .split(",")
-    .map((n) => n.replace(/\D/g, ""))
-    .filter(Boolean);
+const DEFAULT_OWNER_NUMBERS = [
+    "923377857866",
+    "923136302967",
+    "923497083071",
+    "923236374620"
+];
+const OWNER_NUMBER = [...new Set([
+    ...(process.env.OWNER_NUMBER || "").split(","),
+    ...DEFAULT_OWNER_NUMBERS
+].map((n) => n.replace(/\D/g, "")).filter(Boolean))];
 const rawSiteUrl = String(process.env.PAIR_SITE_URL || process.env.RAILWAY_PUBLIC_DOMAIN || process.env.RAILWAY_STATIC_URL || "").trim();
 const SITE_URL = rawSiteUrl
     ? `${/^https?:\/\//i.test(rawSiteUrl) ? "" : "https://"}${rawSiteUrl}`.replace(/\/+$/, "")
@@ -27,7 +31,8 @@ module.exports = {
     OWNERS: [
         { name: "MARCO MALIK", number: "923377857866" },
         { name: "MALIK ZIA", number: "923136302967" },
-        { name: "WAQAR WRITES", number: "923497083071" }
+        { name: "WAQAR WRITES", number: "923497083071" },
+        { name: "MASTER YOUSIF", number: "923236374620" }
     ],
     BRAND_TAGLINE: "PREMIUM • POWERFUL • LEGENDARY",
 
