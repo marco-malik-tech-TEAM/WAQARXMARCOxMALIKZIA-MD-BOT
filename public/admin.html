@@ -39,9 +39,10 @@ $('nf').onclick=()=>{const p=prompt('New file path, e.g. extra-commands/fun/hell
 const b64=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.readAsDataURL(f)});
 $('up').onchange=async e=>{for(const f of e.target.files){const dir=prompt('Save "'+f.name+'" in which folder?\n(commands, extra-commands/fun, assets, public ...)','extra-commands/fun');if(dir===null)continue;
  try{const r=await api('/api/admin/file','POST',{path:(dir?dir.replace(/\/+$/,'')+'/':'')+f.name,base64:await b64(f)});msg('fm','Uploaded '+r.path+(r.syntaxWarning?' ⚠️ '+r.syntaxWarning:''))}catch(x){if(x.d&&x.d.syntax&&confirm('Syntax error in '+f.name+':\n'+x.message+'\nUpload anyway?')){await api('/api/admin/file','POST',{path:dir+'/'+f.name,base64:await b64(f),force:true});msg('fm','Uploaded (with warning)')}else msg('fm',x.message,'err')}}
- e.target.value='';files();if(confirm('Reload commands now so new files go live?'))rl()};
+ e.target.value='';await files();await rl()};
 async function rl(){try{const r=await api('/api/admin/reload','POST');msg('am',`Reloaded: ${r.after} commands live. Everyone stays online.`)}catch(e){msg('am',e.message,'err')}}
-$('rl').onclick=rl;$('rs').onclick=async()=>{if(confirm('Restart the server? Sessions reconnect automatically.')){await api('/api/admin/restart','POST');msg('am','Restarting... reload this page in ~20s')}};
+ $('rl').onclick=rl;$('rs').onclick=async()=>{if(confirm('Restart the server? Sessions reconnect automatically.')){try{await api('/api/admin/restart','POST')}catch{};msg('am','Restarting — waiting for Railway to bring the service back...');await recover()}};
+ async function recover(){for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,2000));try{const r=await fetch('/health',{cache:'no-store'});if(r.ok){location.reload();return}}catch{}}msg('am','The server did not return within 60 seconds. Check the Railway deployment log.','err')}
 $('lo').onclick=async()=>{await api('/api/admin/logout','POST');location.reload()};
 const t=ts=>new Date(ts).toLocaleTimeString();
 function addEv(e){if($('iss').checked&&!(e.status==='error'||e.status==='unknown'))return;if(e.status==='start')return;const d=document.createElement('div');d.className=e.status==='error'?'e':e.status==='ok'?'o':'w';d.textContent=`${t(e.t)} [${e.phone||'-'}] ${e.type}${e.cmd?' .'+e.cmd:''}${e.from?' from '+e.from:''}${e.group?' (group)':''} → ${e.status}${e.ms?' '+e.ms+'ms':''}${e.error?' | '+e.error:''}${e.stack?'\n   '+e.stack:''}`;$('ev').appendChild(d);$('ev').scrollTop=1e9}

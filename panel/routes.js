@@ -84,8 +84,15 @@ function mount(app, express, ctx) {
             res.json({ ok: true, before, after });
         } catch (e) { console.error("[3X] Reload failed:", e.message); res.status(500).json({ error: e.message }); }
     });
-    // Full process restart (Railway restarts it; saved sessions reconnect automatically)
-    app.post("/api/admin/restart", admin, (_q, res) => { res.json({ ok: true }); console.log("[3X] Restart requested from admin panel"); setTimeout(() => process.exit(0), 600); });
+    // Full process restart (Railway restarts it; saved sessions reconnect automatically).
+    // Give the HTTP response time to flush before exiting, otherwise mobile browsers
+    // can report a failed request and leave the operator on a dead panel page.
+    app.post("/api/admin/restart", admin, (_q, res) => {
+        res.set("Connection", "close");
+        res.json({ ok: true, restarting: true, retryAfterMs: 2000 });
+        console.log("[3X] Restart requested from admin panel; exiting after response flush");
+        setTimeout(() => process.exit(0), 1200).unref();
+    });
 
     // ---------- user (each connected number) ----------
     app.post("/api/user/login", (req, res) => {
