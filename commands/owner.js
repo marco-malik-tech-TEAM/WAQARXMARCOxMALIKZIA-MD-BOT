@@ -92,7 +92,7 @@ module.exports = [{
                 text: card,
                 footer: FOOTER_TEXT,
                 ...(image ? { image: { url: image } } : {}),
-                buttons: CORE_DEVS.slice(0, 3).map((dev, index) => ({
+                buttons: CORE_DEVS.slice(0, 3).map((dev) => ({
                     name: "cta_url",
                     buttonParamsJson: JSON.stringify({
                         display_text: `💬 Chat ${dev.name}`,

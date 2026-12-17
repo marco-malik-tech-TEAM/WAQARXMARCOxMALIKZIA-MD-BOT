@@ -9,10 +9,16 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
        git \
        python3 \
+       python3-pip \
+       ffmpeg \
        make \
        g++ \
        ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+
+# Keep a local YouTube downloader available when third-party converter APIs
+# are unavailable or return an expired link.
+RUN python3 -m pip install --break-system-packages --no-cache-dir yt-dlp
 
 # npm sometimes rewrites GitHub URLs to ssh, which has no keys inside a
 # container. Force plain https so the install works anywhere.

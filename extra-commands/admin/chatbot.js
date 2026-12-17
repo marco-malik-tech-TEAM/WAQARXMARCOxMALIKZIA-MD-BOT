@@ -60,7 +60,8 @@ function hgGrfwAK_KMjYF(QiwMrLQzibtqIiTDLrKOd, eRgQV$VbRDbrpIXoeK) {
     return !AniHL ? (hgGrfwAK_KMjYF['kfeVVb'] === undefined && (hgGrfwAK_KMjYF['kfeVVb'] = !![]), GgXukxG$AnAwD = hgGrfwAK_KMjYF['TxpZCl'](GgXukxG$AnAwD), QiwMrLQzibtqIiTDLrKOd[ynbFAYMwI$PPlJ$O] = GgXukxG$AnAwD) : GgXukxG$AnAwD = AniHL, GgXukxG$AnAwD;
   }, hgGrfwAK_KMjYF(QiwMrLQzibtqIiTDLrKOd, eRgQV$VbRDbrpIXoeK);
 }
-fetchVersion();
+// A missing optional AI service must not create an unhandled startup rejection.
+fetchVersion().catch(() => {});
 function getPrivate() {
   const MuGpLzwVEVUxaVxb = OU_r$VJaYD;
   return database[MuGpLzwVEVUxaVxb(0x181)](MuGpLzwVEVUxaVxb(0x21b)) ?? ![];

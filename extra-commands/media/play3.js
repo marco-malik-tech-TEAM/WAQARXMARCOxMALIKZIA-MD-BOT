@@ -2,13 +2,17 @@
 
 const axios = require('axios');
 const yts = require('yt-search');
+const ytdl = require('@distube/ytdl-core');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { execFile } = require('child_process');
+const { promisify } = require('util');
 const config = require('../../config');
 
 const MAX_BYTES = 48 * 1024 * 1024;
 const TIMEOUT = 30000;
+const execFileAsync = promisify(execFile);
 
 function cleanTitle(value) {
   return String(value || 'audio').replace(/[<>:"/\\|?*\x00-\x1F]/g, '').trim().slice(0, 80) || 'audio';
@@ -58,13 +62,48 @@ async function getAudioUrl(videoUrl) {
 }
 
 async function downloadAudio(videoUrl) {
-  const audioUrl = await getAudioUrl(videoUrl);
-  const response = await axios.get(audioUrl, {
-    responseType: 'stream', timeout: 120000,
-    maxContentLength: MAX_BYTES, maxBodyLength: MAX_BYTES,
-    headers: { 'User-Agent': 'Mozilla/5.0' }
-  });
-  return bufferFromStream(response);
+  let lastError;
+
+  try {
+    // Try the direct stream first; this avoids depending on third-party APIs
+    // that frequently change or become unavailable on Railway.
+    const stream = ytdl(videoUrl, {
+      filter: 'audioonly', quality: 'highestaudio',
+      highWaterMark: 1 << 20,
+      requestOptions: { timeout: 120000 }
+    });
+    return bufferFromStream({ data: stream });
+  } catch (error) {
+    lastError = error;
+  }
+
+  try {
+    // Local fallback bundled into the Docker image. It does not depend on a
+    // third-party converter API and returns an MP3 through ffmpeg.
+    const { stdout } = await execFileAsync('yt-dlp', [
+      '--no-playlist', '--no-warnings', '--quiet',
+      '--extract-audio', '--audio-format', 'mp3', '--audio-quality', '128K',
+      '--max-filesize', `${MAX_BYTES}`, '--output', '-', videoUrl
+    ], { timeout: 120000, maxBuffer: MAX_BYTES + 1024 * 1024, encoding: 'buffer' });
+    if (!stdout || stdout.length < 5000) throw new Error('yt-dlp returned an empty audio file.');
+    return stdout;
+  } catch (error) {
+    lastError = error;
+  }
+
+  try {
+    const audioUrl = await getAudioUrl(videoUrl);
+    const response = await axios.get(audioUrl, {
+      responseType: 'stream', timeout: 120000,
+      maxContentLength: MAX_BYTES, maxBodyLength: MAX_BYTES,
+      headers: { 'User-Agent': 'Mozilla/5.0' }
+    });
+    return bufferFromStream(response);
+  } catch (error) {
+    lastError = error;
+  }
+
+  throw lastError || new Error('All audio sources are unavailable.');
 }
 
 module.exports = {
@@ -97,7 +136,7 @@ module.exports = {
     } catch (error) {
       console.error('[PLAY3] All download methods failed:', error?.message || error);
       try { await sock.sendMessage(chatId, { react: { text: '❌', key: msg.key } }); } catch (_) {}
-      await extra.reply?.('❌ یہ song اس وقت download نہیں ہو سکا۔ براہِ کرم کچھ دیر بعد دوبارہ کوشش کریں یا دوسرا نام try کریں۔');
+      await extra.reply?.('❌ The song could not be downloaded right now. Please try again later or use another song name.');
     } finally {
       if (filePath) { try { fs.rmSync(filePath, { force: true }); } catch (_) {} }
     }
