@@ -60,7 +60,8 @@ const note=(el,t,c)=>el.innerHTML=`<div class="msg ${c}">${t}</div>`;
 $('pairBtn').onclick=async()=>{const phone=$('phone').value.replace(/\D/g,'');if(phone.length<10)return note($('pairOut'),'Enter full number with country code','err');
  const b=$('pairBtn');b.disabled=true;b.textContent='⏳ Please wait...';$('pairOut').innerHTML='';
  try{const r=await fetch('/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Failed');
-  $('pairOut').innerHTML=`<div class="code">${d.code}</div><div class="msg ok">Enter this code in WhatsApp. After linking you will receive a welcome message with your settings login code.</div>`}
+  $('pairOut').innerHTML=`<div class="code" id="pairCode">${d.code}</div><button class="btn ghost" id="copyPairCode" type="button" style="width:100%;margin-top:10px">📋 COPY PAIRING CODE</button><div class="msg ok">Enter this code in WhatsApp. After linking you will receive a welcome message with your settings login code.</div>`;
+  $('copyPairCode').onclick=async()=>{const code=$('pairCode').textContent.trim();try{await navigator.clipboard.writeText(code);$('copyPairCode').textContent='✅ COPIED';setTimeout(()=>$('copyPairCode').textContent='📋 COPY PAIRING CODE',1800)}catch{const range=document.createRange();range.selectNodeContents($('pairCode'));const selection=getSelection();selection.removeAllRanges();selection.addRange(range);$('copyPairCode').textContent='✅ CODE SELECTED — COPY IT';}}}
  catch(e){note($('pairOut'),e.message,'err')}b.disabled=false;b.textContent='GET PAIRING CODE'};
 let poll;
 $('qrBtn').onclick=async()=>{clearInterval(poll);const b=$('qrBtn');b.disabled=true;note($('qrMsg'),'⏳ Generating...','ok');
