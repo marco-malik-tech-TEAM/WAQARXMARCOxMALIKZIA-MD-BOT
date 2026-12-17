@@ -14,6 +14,11 @@ The admin page also has four fixed visual presets saved in that browser and a Wh
 ## User Settings (`/settings`)
 Each person who connects gets a personal login code on WhatsApp (`.settingscode` for a new one) to change bot name, menu picture, prefix, mode and ON/OFF switches.
 
+## Chat and group access
+The default mode is `PUBLIC`. The bot owner can enable it explicitly with `.mode all` (same as `.mode public`); this lets users run available commands in direct chats with the connected bot number and in groups where that number is a member. A separate bot number cannot read or respond in a private conversation that it is not part of. Add the bot number to each group where it should work; group-management commands may also require the bot to be a group admin. `.mode private` restricts commands to the owner, while `.mode group` allows everyone in groups and keeps private chats owner-only. Mode is saved per connected bot session.
+
+If a sent message remains on one check mark, it has not been delivered to the bot's WhatsApp account; check that the session is connected and the service is running. A code push updates GitHub but does not itself deploy or reconnect Railway.
+
 ## WhatsApp menu
 Owners can select menu style with `.menustyle 1` through `.menustyle 4`. Style 2 shows the image menu and an interactive category picker; tapping a category opens paginated command rows, and tapping a command runs it. Commands that need a query, link, or other argument will show their normal usage instructions. If a WhatsApp client does not render interactive lists, use `.menu list`, then `.menu <category>` or type the command directly.
 
