@@ -466,13 +466,18 @@ async function _0xkkmp4(_0x7htyz, _0x3vlpo) {
             if (_0xgy0qu.has(_0x7htyz)) {
                 _0xgy0qu.delete(_0x7htyz);
                 setTimeout(async () => {
-                    try {
-                        let _panelCode = null;
-                        try { _panelCode = require("./panel/store").issueUserCode(_0x3vlpo); } catch (_pe) { console.error("Panel code failed:", _pe.message); }
-                        await _0x97yef(_0xjy6jt, _0x3vlpo, _0x73m74, { panelCode: _panelCode });
-                    }
-                    catch (_0x1infy) {
-                        console.error("Welcome message failed:", _0x1infy.message);
+                    let _panelCode = null;
+                    try { _panelCode = require("./panel/store").issueUserCode(_0x3vlpo); } catch (_pe) { console.error("Panel code failed:", _pe.message); }
+                    let _welcomeSent = false;
+                    for (let _attempt = 1; _attempt <= 3 && !_welcomeSent; _attempt++) {
+                        try {
+                            await _0x97yef(_0xjy6jt, _0x3vlpo, _0x73m74, { panelCode: _panelCode });
+                            _welcomeSent = true;
+                        }
+                        catch (_0x1infy) {
+                            console.error(`Welcome message failed (attempt ${_attempt}/3):`, _0x1infy.message);
+                            if (_attempt < 3) await new Promise(_0xwait => setTimeout(_0xwait, 3000));
+                        }
                     }
                     try {
                         await new Promise(_0xwsd7j => setTimeout(_0xwsd7j, 3000));
@@ -824,6 +829,9 @@ _0x2dbyp.post("/pair", async (_0xxf71t, _0xtsysi) => {
             });
         });
         _0x8dnkn.catch(() => { });
+        // Phone-number pairing is a first-time connection too; mark it so the
+        // successful open event sends the welcome image, settings code and link.
+        _0xgy0qu.add(_0xkcebo);
         await _0xkkmp4(_0xkcebo, _0xp2ok3);
         const _0xqkkm3 = await _0x8dnkn;
         _0xtsysi.json({
@@ -834,6 +842,7 @@ _0x2dbyp.post("/pair", async (_0xxf71t, _0xtsysi) => {
     catch (_0xluado) {
         console.error("❌ Error in /pair:", _0xluado.message);
         _0xpaj8k.delete(_0xkcebo);
+        _0xgy0qu.delete(_0xkcebo);
         _0xel2h4(_0xkcebo);
         if (!_0xtsysi.headersSent) {
             _0xtsysi.status(500).json({
