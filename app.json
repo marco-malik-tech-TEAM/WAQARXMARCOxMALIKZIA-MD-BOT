@@ -195,12 +195,12 @@
       "required": false
     },
     "GOOGLE_REDIRECT_URI": {
-      "description": "OAuth callback URL, for example https://your-domain.up.railway.app/api/youtube/oauth/callback.",
+      "description": "Must exactly match https://<PAIR_SITE_URL host>/api/youtube/oauth/callback and the Google OAuth client redirect URI.",
       "value": "",
       "required": false
     },
     "YOUTUBE_ENCRYPTION_KEY": {
-      "description": "Random secret used to encrypt YouTube refresh tokens. Generate a new private 32-byte key.",
+      "description": "Private random 32-byte key for encrypting refresh tokens (openssl rand -base64 32). Never commit it; keep it stable or reconnect after changing it.",
       "value": "",
       "required": false
     },

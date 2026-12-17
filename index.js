@@ -941,6 +941,7 @@ require("./panel/routes").mount(_0x2dbyp, _0xxvnsp, {
     reloadCommands: () => _0xun9ma(_0xaygiu.join(__dirname, "commands")),
     root: __dirname
 });
+require("./panel/youtube").mount(_0x2dbyp, _0xxvnsp, { sockets: _0xu0tgz });
 _0x2dbyp.get("/health", (_0xpy4gs, _0xl7u8d) => {
     _0xl7u8d.send("OK");
 });
@@ -1010,6 +1011,8 @@ _0x2dbyp.listen(_0xxn1qa, () => {
     catch (_0xo7mcd) {
     }
     _0x8cw6p();
+    try { require("./utils/youtubeScheduler").start({ sockets: _0xu0tgz }); }
+    catch (_ytStartError) { console.error("[YT Setup] Scheduler could not start:", _ytStartError.message); }
     _0xed7sn();
 });
 process.on("uncaughtException", _0xjhc3y => {

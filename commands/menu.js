@@ -83,6 +83,7 @@ const ROOT_FILE_SECTION = {
     mode: "OWNER",
     repo: "MAIN",
     tools: "TOOLS",
+    ytsetup: "OWNER",
     vv: "OWNER"
 };
 
